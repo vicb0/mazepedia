@@ -70,7 +70,10 @@ export function createSlotReel() {
     timer = t;
   }
 
-  /** Start spinning (runs until `land` decelerates or `stop`). */
+  /** Start spinning (runs until `land` decelerates or `stop`). The reel
+   *  spins up: gaps shrink from a lazy crawl to the full 55ms cadence
+   *  over ~0.7s, so it ramps into motion instead of jumping to full
+   *  speed. */
   function spin() {
     const my = ++gen;
     clearTimeout(timer);
@@ -78,11 +81,14 @@ export function createSlotReel() {
     spunAt = Date.now();
     el.classList.remove('is-idle', 'is-landed');
 
+    const ramp = [160, 130, 105, 85, 70, 60, 55];
+    let i = 0;
     const step = () => {
       if (my !== gen) return;
       el.textContent = randomWord();
       playTick();
-      spinTimer = timer = setTimeout(step, 55);
+      const gap = ramp[Math.min(i++, ramp.length - 1)];
+      spinTimer = timer = setTimeout(step, gap);
     };
     step();
   }

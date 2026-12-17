@@ -108,8 +108,10 @@ export function createSlotIntro({ onDone } = {}) {
 
   /**
    * Turn the start reel on generated words as soon as the overlay is up,
-   * so the machine reads as live while the picker works. The goal reel
-   * stays idle: begin() starts it only once the start reel has landed.
+   * so the machine reads as live while the picker works. It spins up
+   * (speeds into its cadence) rather than starting at full speed. The
+   * goal reel stays idle: begin() starts it only once the start has
+   * landed.
    */
   function prespin() {
     prespun = true;
@@ -125,10 +127,12 @@ export function createSlotIntro({ onDone } = {}) {
   }
 
   /**
-   * Run the landing sequence: wait for the logo flight (if any), then
-   * start reel settles, goal reel spins and settles, overlay hides.
-   * Fire-and-forget. When `goal` is null the goal reel keeps spinning on
-   * generated words until `setGoal()` delivers the title.
+   * Run the landing sequence: the start reel decelerates and lands as
+   * soon as its title is known (no extra pause), the goal reel then
+   * starts spinning and keeps running on generated words until its title
+   * arrives (via the `goal` argument or a later `setGoal()`), then lands
+   * the same way. The overlay fades away once both have landed.
+   * Fire-and-forget.
    *
    * @param {string} start
    * @param {string | null} goal
@@ -139,34 +143,28 @@ export function createSlotIntro({ onDone } = {}) {
 
     await flightDone; // the reels never start before the logo lands
     if (id !== runId) return;
-    const startPreSpun = prespun;
+    const preSpun = prespun;
     prespun = false;
-    if (!startPreSpun) startRow.reel.spin();
+    if (!preSpun) startRow.reel.spin();
 
-    await wait(650);
-    if (id !== runId) return;
+    // The start lands the moment it is known.
     await startRow.reel.land(start);
     if (id !== runId) return;
-
     heading.textContent = t('andYourGoal');
-    // The goal reel only starts turning once the start reel has landed.
-    goalRow.reel.spin();
-    await wait(500);
-    if (id !== runId) return;
 
-    if (!goal) {
-      if (pendingGoal) {
-        goal = pendingGoal;
-        pendingGoal = null;
-      } else {
-        goal = await new Promise((resolve) => {
-          goalWaiter = resolve;
-        });
-        goalWaiter = null;
-      }
-      if (id !== runId) return;
+    // Only now does the goal reel start turning — until its title lands.
+    goalRow.reel.spin();
+
+    let g = goal ?? pendingGoal;
+    pendingGoal = null;
+    if (!g) {
+      g = await new Promise((resolve) => {
+        goalWaiter = resolve;
+      });
+      goalWaiter = null;
     }
-    await goalRow.reel.land(goal);
+    if (id !== runId || !g) return;
+    await goalRow.reel.land(g);
     if (id !== runId) return;
 
     await wait(700);
