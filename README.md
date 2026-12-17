@@ -1,5 +1,8 @@
 # Mazepedia
 
+> **▶ Play it now:** [vicb0.github.io/mazepedia](https://vicb0.github.io/mazepedia/)
+> — no install needed, it runs entirely in your browser.
+
 > **Disclaimer:** this project was vibecoded with Qwen4 — generated
 > collaboratively with an AI assistant, then reviewed and playedtested by a
 > human. Expect AI-flavored code.
