@@ -64,6 +64,11 @@ await writeFile(
   await readFile(new URL('../src/assets/duck-quack.mp3', import.meta.url)),
 );
 
+// Cache-bust the asset URLs: GitHub Pages caches static files for ~10
+// minutes and the URLs never change, so a redeploy can stay invisible
+// until the edge cache expires. A per-build version query makes every
+// deploy fetch fresh assets the moment its (new) index.html lands.
+const v = Date.now();
 const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -74,12 +79,12 @@ const html = `<!DOCTYPE html>
   <title>Mazepedia</title>
   <!-- Empty data-URI icon: stop browsers probing /favicon.ico (404 spam). -->
   <link rel="icon" href="data:," />
-  <link rel="stylesheet" href="./base.css" />
+  <link rel="stylesheet" href="./base.css?v=${v}" />
 </head>
 <body>
   <!-- Application root: the router renders the active screen here. -->
   <div id="app"></div>
-  <script src="./bundle.js"></script>
+  <script src="./bundle.js?v=${v}"></script>
 </body>
 </html>
 `;
