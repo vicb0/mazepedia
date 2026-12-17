@@ -1,0 +1,207 @@
+import { createSlotReel } from './slot-reel.js';
+import { flyLogo } from './logo-flight.js';
+import { t } from '../services/i18n.js';
+
+/**
+ * Full-screen slot-machine intro for a new game: the menu logo (when a
+ * `from` rect is given) flies to the top of the panel and starts spinning;
+ * the reels only begin once it has landed. The start reel spins and
+ * lands first, then the goal reel starts, spins and lands, and the
+ * overlay fades away.
+ *
+ * @param {{ onDone?: () => void }} [options] `onDone` fires when the
+ *   sequence finishes (or is cancelled), so callers can do deferred work.
+ * @returns {{
+ *   overlay: HTMLElement,
+ *   show: (opts?: { from?: { x: number, y: number, w: number, h: number } }) => void,
+ *   begin: (start: string, goal: string | null) => void,
+ *   setGoal: (goal: string) => void,
+ *   prespin: () => void,
+ *   cancel: () => void,
+ *   isActive: () => boolean,
+ * }}
+ */
+export function createSlotIntro({ onDone } = {}) {
+  const overlay = document.createElement('div');
+  overlay.className = 'slot-overlay';
+  overlay.hidden = true;
+
+  const panel = document.createElement('div');
+  panel.className = 'slot-panel';
+
+  // Reserved space at the very top of the panel where the flown-in
+  // logo lands and spins (hidden until a flight is actually requested).
+  const logoSlot = document.createElement('div');
+  logoSlot.className = 'slot-logo-slot';
+
+  const heading = document.createElement('p');
+  heading.className = 'slot-heading';
+  heading.textContent = t('choosingPages');
+
+  const startRow = makeRow(t('startRow'));
+  const goalRow = makeRow(t('goalRow'));
+
+  panel.append(logoSlot, heading, startRow.wrap, goalRow.wrap);
+  overlay.append(panel);
+
+  /** Monotonic token to abandon a sequence (cancel / new game). */
+  let runId = 0;
+
+  /** Resolves once the logo has landed (and started spinning) — or
+   *  immediately when no flight was requested. */
+  let flightDone = Promise.resolve();
+
+  /** Pending `setGoal()` waiter when begin() was called without a goal. */
+  let goalWaiter = null;
+
+  /** Goal delivered before begin() got around to waiting for it. */
+  let pendingGoal = null;
+
+  /** True once prespin() has the reels turning on generated words. */
+  let prespun = false;
+
+  function makeRow(label) {
+    const wrap = document.createElement('div');
+    wrap.className = 'slot-row';
+
+    const labelEl = document.createElement('span');
+    labelEl.className = 'slot-label';
+    labelEl.textContent = label;
+
+    const reel = createSlotReel();
+    wrap.append(labelEl, reel.el);
+    return { wrap, reel };
+  }
+
+  /**
+   * Reveal the overlay with idle reels. When `from` is given, the logo
+   * flies there first; the reels start only in `begin()`, after the
+   * flight has landed.
+   *
+   * @param {{ from?: { x: number, y: number, w: number, h: number } }} [opts]
+   */
+  function show({ from } = {}) {
+    if (!overlay.hidden) return;
+    overlay.hidden = false;
+    heading.textContent = t('choosingPages');
+
+    // Fresh reels: never show a previous game's landed titles.
+    startRow.reel.reset();
+    goalRow.reel.reset();
+    prespun = false;
+
+    if (from) {
+      logoSlot.style.display = '';
+      logoSlot.classList.add('is-active');
+      const r = logoSlot.getBoundingClientRect();
+      flightDone = flyLogo({
+        from,
+        to: { x: r.x + r.width / 2, y: r.y + r.height / 2 },
+        // The slot reserves a 54px-tall square; match it (width is the
+        // panel's full width, not the logo size).
+        targetSize: r.height || 54,
+        parent: overlay,
+        slot: logoSlot,
+      });
+    }
+  }
+
+  /**
+   * Turn the start reel on generated words as soon as the overlay is up,
+   * so the machine reads as live while the picker works. The goal reel
+   * stays idle: begin() starts it only once the start reel has landed.
+   */
+  function prespin() {
+    prespun = true;
+    const id = runId;
+    (async () => {
+      await flightDone; // never spin before the logo lands
+      // The sequence may have been cancelled while the logo flew (e.g.
+      // the picker errored): spinning now would restart the reels — and
+      // their sound loop — after cancel() already stopped them.
+      if (id !== runId) return;
+      startRow.reel.spin();
+    })();
+  }
+
+  /**
+   * Run the landing sequence: wait for the logo flight (if any), then
+   * start reel settles, goal reel spins and settles, overlay hides.
+   * Fire-and-forget. When `goal` is null the goal reel keeps spinning on
+   * generated words until `setGoal()` delivers the title.
+   *
+   * @param {string} start
+   * @param {string | null} goal
+   */
+  async function begin(start, goal) {
+    const id = ++runId;
+    show();
+
+    await flightDone; // the reels never start before the logo lands
+    if (id !== runId) return;
+    const startPreSpun = prespun;
+    prespun = false;
+    if (!startPreSpun) startRow.reel.spin();
+
+    await wait(650);
+    if (id !== runId) return;
+    await startRow.reel.land(start);
+    if (id !== runId) return;
+
+    heading.textContent = t('andYourGoal');
+    // The goal reel only starts turning once the start reel has landed.
+    goalRow.reel.spin();
+    await wait(500);
+    if (id !== runId) return;
+
+    if (!goal) {
+      if (pendingGoal) {
+        goal = pendingGoal;
+        pendingGoal = null;
+      } else {
+        goal = await new Promise((resolve) => {
+          goalWaiter = resolve;
+        });
+        goalWaiter = null;
+      }
+      if (id !== runId) return;
+    }
+    await goalRow.reel.land(goal);
+    if (id !== runId) return;
+
+    await wait(700);
+    if (id !== runId) return;
+    overlay.hidden = true;
+    onDone?.();
+  }
+
+  /** Deliver the goal title late (begin() was called without one). */
+  function setGoal(goal) {
+    if (goalWaiter) goalWaiter(goal);
+    else pendingGoal = goal;
+  }
+
+  /** Hide the overlay and stop any running reels. */
+  function cancel() {
+    runId++;
+    prespun = false;
+    startRow.reel.stop();
+    goalRow.reel.stop();
+    if (goalWaiter) goalWaiter(null);
+    goalWaiter = null;
+    pendingGoal = null;
+    overlay.hidden = true;
+    onDone?.();
+  }
+
+  /** True while the intro overlay is up. */
+  function isActive() {
+    return !overlay.hidden;
+  }
+
+  return { overlay, show, begin, setGoal, prespin, cancel, isActive };
+}
+
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}

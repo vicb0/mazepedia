@@ -1,0 +1,17 @@
+{
+  "name": "mazepedia",
+  "version": "1.0.0",
+  "description": "A serverless \"wiki race\" game: start on a random Wikipedia page, reach a random goal page by following article links. All state lives in the player's `localStorage`.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "Victor Borneo",
+  "license": "MIT",
+  "type": "commonjs",
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "javascript-obfuscator": "^5.12.1"
+  }
+}
