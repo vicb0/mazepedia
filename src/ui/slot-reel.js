@@ -70,10 +70,11 @@ export function createSlotReel() {
     timer = t;
   }
 
-  /** Start spinning (runs until `land` decelerates or `stop`). The reel
-   *  spins up: gaps shrink from a lazy crawl to the full 55ms cadence
-   *  over ~0.7s, so it ramps into motion instead of jumping to full
-   *  speed. */
+  /** Spin cadence milestones: the reel spins up from a lazy crawl to the
+   *  full (readable, not frantic) cadence over ~0.9s. */
+  const SPIN_RAMP = [240, 195, 160, 135, 115, 100, 90];
+
+  /** Start spinning (runs until `land` decelerates or `stop`). */
   function spin() {
     const my = ++gen;
     clearTimeout(timer);
@@ -81,13 +82,12 @@ export function createSlotReel() {
     spunAt = Date.now();
     el.classList.remove('is-idle', 'is-landed');
 
-    const ramp = [160, 130, 105, 85, 70, 60, 55];
     let i = 0;
     const step = () => {
       if (my !== gen) return;
       el.textContent = randomWord();
       playTick();
-      const gap = ramp[Math.min(i++, ramp.length - 1)];
+      const gap = SPIN_RAMP[Math.min(i++, SPIN_RAMP.length - 1)];
       spinTimer = timer = setTimeout(step, gap);
     };
     step();
@@ -96,12 +96,13 @@ export function createSlotReel() {
   /**
    * Settle on `title`. The reel keeps spinning for at least `minMs`
    * (counted from `spin()`), then decelerates and lands; resolves once
-   * landed, or immediately if superseded/stopped.
+   * landed, or immediately if superseded/stopped. With the default, the
+   * full speed-up → spin → speed-down cycle lasts well over 3 seconds.
    *
    * @param {string} title
    * @param {number} [minMs]
    */
-  function land(title, minMs = 1000) {
+  function land(title, minMs = 2500) {
     return new Promise((resolve) => {
       settle = resolve;
 
@@ -110,11 +111,15 @@ export function createSlotReel() {
         clearTimeout(spinTimer); // …and kill its pending tick, not just retire it
         settle = null;
 
-        // Smooth mechanical slowdown: the first gaps are barely above the
-        // 55ms spin cadence (no visible "jump" out of full speed), then
-        // each gap grows ~18% over 14 ticks, stretching the deceleration
-        // to ~3s and ending in a long, gradual crawl.
-        const steps = [60, 71, 84, 99, 117, 138, 162, 191, 226, 267, 315, 372, 439, 518];
+        // Smooth mechanical slowdown: the first gap sits just above the
+        // 90ms spin cadence (no visible "jump" out of full speed), then
+        // each gap grows ~13.5% over 14 ticks — ~3.6s ending in a long,
+        // gradual crawl. Generated, so it always tracks SPIN_RAMP's
+        // cadence instead of drifting out of sync with it.
+        const steps = Array.from(
+          { length: 14 },
+          (_, i) => Math.round(95 * Math.pow(1.135, i)),
+        );
         let i = 0;
 
         // Each tick fires *after* its gap: at the handoff the last spin
