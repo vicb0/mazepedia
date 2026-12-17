@@ -75,6 +75,23 @@ export function createMenuScreen(router) {
       lic.textContent = t('mitLicense');
       footer.append(cred, document.createTextNode(' · '), lic);
 
+      // Build version (stamped by scripts/build.mjs; absent in dev).
+      const version =
+        typeof __MAZEPEDIA_VERSION__ !== 'undefined'
+          ? __MAZEPEDIA_VERSION__
+          : null;
+      if (version) {
+        const d = new Date(Number(version));
+        const pad = (n) => String(n).padStart(2, '0');
+        const ver = document.createElement('span');
+        ver.className = 'menu-footer-version';
+        ver.textContent =
+          ` · v${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-` +
+          `${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+        ver.title = `build ${version}`;
+        footer.append(ver);
+      }
+
       el.append(corner, hero(logo), createEraseDataButton(), footer);
 
       const saved = loadGame();

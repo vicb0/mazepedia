@@ -15,6 +15,11 @@ import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 
 const OUT = new URL('../dist/', import.meta.url);
 
+// Build version: the cache-busting query stamped into dist/index.html.
+// Compiled into the bundle as __MAZEPEDIA_VERSION__ so the UI can show
+// which build it is running.
+const v = String(Date.now());
+
 // 1. Bundle: one IIFE, minified, ES2020.
 const { outputFiles } = await build({
   entryPoints: [fileURLToPath(new URL('../src/main.js', import.meta.url))],
@@ -24,6 +29,7 @@ const { outputFiles } = await build({
   minify: true,
   write: false,
   legalComments: 'none',
+  define: { __MAZEPEDIA_VERSION__: JSON.stringify(v) },
 });
 const bundled = outputFiles[0].text.toString();
 
@@ -68,7 +74,6 @@ await writeFile(
 // minutes and the URLs never change, so a redeploy can stay invisible
 // until the edge cache expires. A per-build version query makes every
 // deploy fetch fresh assets the moment its (new) index.html lands.
-const v = Date.now();
 const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
