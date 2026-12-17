@@ -1,5 +1,9 @@
 # Mazepedia
 
+> **Disclaimer:** this project was vibecoded with Qwen4 — generated
+> collaboratively with an AI assistant, then reviewed and playedtested by a
+> human. Expect AI-flavored code.
+
 A serverless "wiki race" game: you start on a random Wikipedia article and
 try to reach a random goal article by following links. No backend, no
 accounts — all state lives in the player's `localStorage`.
