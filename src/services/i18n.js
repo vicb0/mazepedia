@@ -159,6 +159,7 @@ const STRINGS = {
     vibecoded: 'Vibecoded with Qwen4',
     mitLicense: 'MIT License',
     themeToggle: 'Toggle light/dark theme',
+    githubRepo: 'View source on GitHub',
     notTranslatedBody:
       'The game in progress stays in its original language. New games ' +
       'will use the selected language.',
@@ -247,6 +248,7 @@ const STRINGS = {
     vibecoded: 'Vibecodado com Qwen4',
     mitLicense: 'Licença MIT',
     themeToggle: 'Alternar tema claro/escuro',
+    githubRepo: 'Ver o código no GitHub',
     notTranslatedBody:
       'O jogo em andamento continua no idioma original. Os novos jogos ' +
       'usarão o idioma selecionado.',
@@ -335,6 +337,7 @@ const STRINGS = {
     vibecoded: 'Vibecodeado con Qwen4',
     mitLicense: 'Licencia MIT',
     themeToggle: 'Cambiar tema claro/oscuro',
+    githubRepo: 'Ver el código en GitHub',
     notTranslatedBody:
       'El juego en curso sigue en su idioma original. Los nuevos juegos ' +
       'usarán el idioma seleccionado.',

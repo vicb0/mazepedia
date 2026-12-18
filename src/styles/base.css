@@ -189,7 +189,7 @@ html > body {
   gap: 0.5rem;
 }
 
-/* Top-right corner: theme toggle + volume button, side by side. */
+/* Top-right corner: GitHub mark + theme toggle + volume, side by side. */
 .menu-topright {
   position: absolute;
   top: 0.9rem;
@@ -287,19 +287,30 @@ html > body {
   margin-left: auto;
 }
 
-/* Theme toggle: pinned top-right on the menu and win screens; the game
-   puts its instance inside the HUD actions instead. */
+/* GitHub mark + theme toggle: pinned top-right on the menu and win
+   screens; the game puts its instances inside the HUD actions instead. */
 .theme-corner {
   position: fixed;
   top: 1rem;
   right: 1rem;
   z-index: 20;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
 }
 
 .theme-toggle svg {
   width: 18px;
   height: 18px;
   display: block;
+}
+
+/* The GitHub link borrows the .btn chrome: kill the UA link colors so it
+   reads as an icon button in both themes (hover border comes from .btn). */
+.github-link,
+.github-link:visited {
+  color: var(--text);
+  text-decoration: none;
 }
 
 /* Menu footer: signature + license pinned to the bottom left. */

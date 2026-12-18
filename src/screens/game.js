@@ -11,6 +11,7 @@ import { createLoadingScreen } from '../ui/loading-screen.js';
 import { flyLogo } from '../ui/logo-flight.js';
 import { createLogo } from '../ui/logo.js';
 import { createThemeToggle } from '../ui/theme-toggle.js';
+import { createGithubLink } from '../ui/github-link.js';
 
 /**
  * Game screen.
@@ -126,6 +127,7 @@ export function createGameScreen(router) {
       actions.append(
         backButton,
         makeButton(t('menuBtn'), goMenu),
+        createGithubLink(),
         createThemeToggle(),
       );
 

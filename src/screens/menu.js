@@ -6,6 +6,7 @@ import { createWordmark, logoSvgString } from '../ui/logo.js';
 import { createVolumeControl } from '../ui/volume-control.js';
 import { createLangPicker } from '../ui/lang-picker.js';
 import { createThemeToggle } from '../ui/theme-toggle.js';
+import { createGithubLink } from '../ui/github-link.js';
 import { createEraseDataButton } from '../ui/erase-data.js';
 import { showToast } from '../ui/toast.js';
 import { onKonamiUnlock, isKonamiUnlocked } from '../ui/konami.js';
@@ -59,14 +60,14 @@ export function createMenuScreen(router) {
         }
       });
       // Top-left corner: language picker; erase control sits bottom-right;
-      // theme toggle + volume share the top-right corner.
+      // GitHub mark + theme toggle + volume share the top-right corner.
       const corner = document.createElement('div');
       corner.className = 'menu-corner';
       corner.append(createLangPicker());
       const volume = createVolumeControl();
       const topRight = document.createElement('div');
       topRight.className = 'menu-topright';
-      topRight.append(createThemeToggle(), volume.element);
+      topRight.append(createGithubLink(), createThemeToggle(), volume.element);
 
       // Bottom-left corner: the vibecoded signature + MIT license.
       const footer = document.createElement('div');

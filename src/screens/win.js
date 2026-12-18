@@ -1,5 +1,6 @@
 import { createLogo } from '../ui/logo.js';
 import { createThemeToggle } from '../ui/theme-toggle.js';
+import { createGithubLink } from '../ui/github-link.js';
 import { loadStats } from '../services/storage.js';
 import { playStart, playWin } from '../services/audio.js';
 import { onKonamiInput } from '../ui/konami.js';
@@ -90,10 +91,10 @@ export function createWinScreen(router) {
       actions.append(playAgain, menu);
       el.append(actions);
 
-      // Theme toggle pinned top-right, like the menu's.
+      // GitHub mark + theme toggle pinned top-right, like the menu's.
       const themeCorner = document.createElement('div');
       themeCorner.className = 'theme-corner';
-      themeCorner.append(createThemeToggle());
+      themeCorner.append(createGithubLink(), createThemeToggle());
       el.append(themeCorner);
 
       // Always-present hidden info (click-to-reveal): the picker's
