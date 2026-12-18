@@ -1,5 +1,6 @@
 import { t } from '../services/i18n.js';
 import { loadDifficulty, saveDifficulty } from '../services/storage.js';
+import { playDifficulty } from '../services/audio.js';
 
 /**
  * Difficulty selector: a three-option segmented control (Easy 2 steps,
@@ -36,6 +37,7 @@ export function createDifficultyPicker() {
     btn.textContent = t(key);
     btn.setAttribute('aria-pressed', String(value === current));
     btn.addEventListener('click', () => {
+      playDifficulty(value);
       saveDifficulty(value);
       for (const [v, b] of buttons) {
         b.setAttribute('aria-pressed', String(v === value));

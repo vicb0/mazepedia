@@ -133,6 +133,29 @@ export function playStep() {
 }
 
 /**
+ * Difficulty blip: one short note per option, the harder the difficulty
+ * the lower the pitch (easy a bright high ping, hard a low heavy thunk),
+ * so each button has its own recognizable sound.
+ */
+const DIFFICULTY_TONES = {
+  easy: { freq: 880, type: 'sine', peak: 0.1, decay: 0.12 },
+  medium: { freq: 659.25, type: 'triangle', peak: 0.11, decay: 0.16 },
+  hard: { freq: 440, type: 'square', peak: 0.05, decay: 0.22 },
+};
+
+/** @param {'easy' | 'medium' | 'hard'} level */
+export function playDifficulty(level) {
+  const v = volume();
+  if (!v) return;
+  const tone = DIFFICULTY_TONES[level] ?? DIFFICULTY_TONES.medium;
+  note(tone.freq, context().currentTime, {
+    type: tone.type,
+    peak: tone.peak * v,
+    decay: tone.decay,
+  });
+}
+
+/**
  * "Back to the menu": a calm, quiet descending pair (D5-A4, sine) —
  * softer and shorter than playResume's welcome-back chime.
  */
