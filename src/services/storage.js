@@ -16,6 +16,7 @@ const VOLUME_KEY = 'mazepedia:volume:v1';
 const LANG_KEY = 'mazepedia:lang:v1';
 const HISTORY_KEY = 'mazepedia:history:v1';
 const THEME_KEY = 'mazepedia:theme:v1';
+const DIFFICULTY_KEY = 'mazepedia:difficulty:v1';
 const SAVE_VERSION = 1;
 
 /** How many finished/in-progress games the menu keeps. */
@@ -171,6 +172,17 @@ export function loadTheme() {
 /** @param {'light' | 'dark'} value */
 export function saveTheme(value) {
   writeJson(THEME_KEY, value);
+}
+
+/** @returns {'easy' | 'medium' | 'hard'} Stored difficulty, default medium. */
+export function loadDifficulty() {
+  const value = readJson(DIFFICULTY_KEY);
+  return value === 'easy' || value === 'hard' ? value : 'medium';
+}
+
+/** @param {'easy' | 'medium' | 'hard'} value */
+export function saveDifficulty(value) {
+  writeJson(DIFFICULTY_KEY, value);
 }
 
 /**

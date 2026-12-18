@@ -4,7 +4,7 @@ import {
   setWikiLang,
 } from '../services/wikipedia.js';
 import { parseArticleTitle, scanArticle } from './links.js';
-import { pickBalancedPair } from './pair-picker.js';
+import { pickBalancedPair, DIFFICULTY_DEPTH } from './pair-picker.js';
 import { t } from '../services/i18n.js';
 import {
   saveGame,
@@ -17,6 +17,7 @@ import {
   removeGameRecord,
   updateGameRecord,
   loadLang,
+  loadDifficulty,
 } from '../services/storage.js';
 
 /**
@@ -118,6 +119,8 @@ export function createGameEngine({ onChange }) {
           state = { ...state, start: title };
           emit();
         },
+        // The menu's difficulty selector sets the walk length.
+        depth: DIFFICULTY_DEPTH[loadDifficulty()],
       });
       let { start, goal } = picked;
       if (nav !== navId) return;

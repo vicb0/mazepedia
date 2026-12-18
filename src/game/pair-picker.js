@@ -16,7 +16,8 @@ import { t } from '../services/i18n.js';
  *  - the start must pass a substance bar (prose length + link count);
  *  - the goal is *generated* by a single random walk: from the start's
  *    scanned links, keep picking a random link and travelling to its page
- *    until a random depth (3–5 clicks) is reached. At the final hop the
+ *    until the walk depth (2/3/4 clicks, chosen by difficulty) is reached.
+ *    At the final hop the
  *    landing must pass the goal's substance bar; when it doesn't, the walk
  *    backtracks and tries another link on the page it came from. Only
  *    clickable links (chrome stripped) are followed, so reachability is
@@ -35,27 +36,28 @@ const START_TRIES = 4;
 const GOAL_MIN_CHARS = 3600;
 const GOAL_MIN_LINKS = 20;
 
-/** Random-walk target depth in clicks (random), and the page-fetch
- *  budget for the whole walk including backtracking. */
-const GOAL_MIN_DEPTH = 3;
-const GOAL_MAX_DEPTH = 5;
+/** Walk depth in clicks per difficulty, and the page-fetch budget for the
+ *  whole walk including backtracking. */
+export const DIFFICULTY_DEPTH = { easy: 2, medium: 3, hard: 4 };
+const DEFAULT_DEPTH = DIFFICULTY_DEPTH.medium;
 const WALK_MAX_PAGES = 40;
 
 /**
  * Pick a balanced pair.
- * @param {{ onStarted?: (title: string) => void }} [opts] `onStarted`
- *   fires as soon as the start page is chosen, before the goal walk —
- *   callers can show progress (the slot intro) meanwhile.
+ * @param {{ onStarted?: (title: string) => void, depth?: number }} [opts]
+ *   `onStarted` fires as soon as the start page is chosen, before the goal
+ *   walk — callers can show progress (the slot intro) meanwhile. `depth`
+ *   is the walk length in clicks (see DIFFICULTY_DEPTH), default medium.
  * @returns {Promise<{ start: string, goal: string, startHtml: string }>}
  *   `startHtml` is the already-fetched start article (the engine seeds its
  *   cache with it, so the game doesn't fetch the page twice).
  */
-export async function pickBalancedPair({ onStarted } = {}) {
+export async function pickBalancedPair({ onStarted, depth = DEFAULT_DEPTH } = {}) {
   const start = await pickStart();
   onStarted?.(start.title);
 
   // One random walk out of the start's links; backtracks on failures.
-  const walked = await walkGoal(start);
+  const walked = await walkGoal(start, depth);
   if (walked) return walked;
 
   // Degraded fallback: a plain random goal (reachability not guaranteed).
@@ -74,7 +76,7 @@ export async function pickBalancedPair({ onStarted } = {}) {
 }
 
 /**
- * Random-walk the link graph to a goal at a random depth. Each frame is
+ * Random-walk the link graph to a goal at the given depth. Each frame is
  * a page's shuffled clickable links plus a cursor: a failing candidate
  * (stub, already-tried, dead fetch) simply advances the cursor — trying
  * another link on the same page — and an exhausted frame pops back up a
@@ -83,11 +85,7 @@ export async function pickBalancedPair({ onStarted } = {}) {
  * @returns {Promise<{ start, goal, startHtml, proofPath } | null>} null
  *   when the walk (and its backtracking) runs out of budget.
  */
-async function walkGoal(start) {
-  const depth =
-    GOAL_MIN_DEPTH +
-    Math.floor(Math.random() * (GOAL_MAX_DEPTH - GOAL_MIN_DEPTH + 1));
-
+async function walkGoal(start, depth) {
   const frames = [{ links: shuffled(start.scan.links), idx: 0 }];
   const path = [start.title];
   const tried = new Set([start.title]);
