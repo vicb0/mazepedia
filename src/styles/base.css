@@ -1183,9 +1183,12 @@ button.chip:hover {
 /* Float matches Module:Infobox's TemplateStyles breakpoint (640px). The
    infobox sits inside its .table-scroll wrapper (see articleFragment), so
    the float lives on the wrapper; below the breakpoint the wrapper is a
-   plain full-width box whose table scrolls sideways when too wide. */
+   plain full-width box whose table scrolls sideways when too wide.
+   Sidebar tables (pt quadros) float right too on the real wiki, stacking
+   under the infobox — same treatment here. */
 @media (min-width: 40em) {
-  .article .table-scroll:has(> table.infobox) {
+  .article .table-scroll:has(> table.infobox),
+  .article .table-scroll:has(> table.sidebar) {
     float: right;
     clear: right;
     width: 22em;
