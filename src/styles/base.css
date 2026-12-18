@@ -312,15 +312,6 @@ html > body {
   color: var(--muted);
 }
 
-/* Narrow phones: the footer would run into the erase button pinned at
-   the bottom right — cap its width so it wraps to a second line instead
-   of colliding. */
-@media (max-width: 30rem) {
-  .menu-footer {
-    max-width: calc(100vw - 9rem);
-  }
-}
-
 .menu-footer-link {
   color: inherit;
 }
@@ -335,6 +326,25 @@ html > body {
   right: 1rem;
   bottom: 1rem;
   z-index: 20;
+}
+
+/* Narrow screens: pinned corners sit on top of scrolling menu content
+   (resume card, history rows) — drop both into the flow after the
+   history list instead. Flex `order` moves them past the later siblings.
+   (After the pinned rules above so it wins the cascade.) */
+@media (max-width: 48rem) {
+  .erase-wrap {
+    position: static;
+    order: 9;
+    margin: 1.75rem auto 0;
+  }
+
+  .menu-footer {
+    position: static;
+    order: 10;
+    margin: 0.75rem auto 0;
+    text-align: center;
+  }
 }
 
 .erase-btn {
