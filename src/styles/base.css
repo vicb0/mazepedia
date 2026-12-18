@@ -1492,6 +1492,25 @@ button.chip:hover {
   translate: 0 -50%;
 }
 
+/* Narrow phones: the 7rem side padding reserved for the absolute Replay
+   button leaves the pair text a ~100px strip. Stack the button under the
+   text instead and let long pairs wrap on the full row width. */
+@media (max-width: 48rem) {
+  .history-row {
+    padding: 0.55rem 0;
+  }
+
+  .history-pair {
+    white-space: normal;
+  }
+
+  .history-row .btn {
+    position: static;
+    translate: none;
+    margin-top: 0.4rem;
+  }
+}
+
 /* Dev aids (Konami-gated): free-open field on the menu's new-game column. */
 .dev-debug-row {
   margin-top: 0.4rem;
