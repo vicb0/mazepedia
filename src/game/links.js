@@ -86,9 +86,57 @@ export function parseArticleTitle(href, baseTitle = '') {
 }
 
 /**
+ * Reference-style trailing sections: their links are citations and
+ * signposts, not main-article hyperlinks, so the pair picker never walks
+ * them and the substance bars don't count them. Headings for the editions
+ * the game speaks (en/pt/es); citation lists are stripped structurally
+ * wherever they sit. Mid-article content (prose, captions, infoboxes)
+ * keeps its links, wherever it sits.
+ */
+const REFERENCE_HEADINGS = new Set([
+  // en
+  'references', 'notes', 'notes and references', 'citations',
+  'see also', 'further reading', 'external links', 'bibliography',
+  'sources', 'works cited',
+  // pt
+  'referências', 'notas', 'citações', 'ver também',
+  'leituras complementares', 'leitura adicional', 'ligações externas',
+  'bibliografia', 'fontes',
+  // es
+  'referencias', 'notas', 'citas', 'véase también',
+  'lecturas adicionales', 'lectura adicional', 'enlaces externos',
+  'bibliografía', 'fuentes',
+]);
+
+/** Citation containers, stripped wherever they sit (never prose). */
+const CITATION_SELECTORS = ['ol.references', '.reflist'];
+
+function normalizeHeading(text) {
+  return (text ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+/**
+ * Drop reference-style sections and citation lists from a parsed article
+ * body so only main-body links remain eligible. Operates on the scanner's
+ * throwaway document; the rendered article keeps showing everything.
+ *
+ * @param {Element} root `.mw-parser-output` (or body).
+ */
+export function stripReferenceChrome(root) {
+  for (const selector of CITATION_SELECTORS) {
+    for (const el of root.querySelectorAll(selector)) el.remove();
+  }
+  for (const heading of root.querySelectorAll('h2, h3')) {
+    if (!REFERENCE_HEADINGS.has(normalizeHeading(heading.textContent))) continue;
+    heading.closest('section')?.remove();
+  }
+}
+
+/**
  * Scan rendered article HTML the way the game shows it: chrome stripped,
- * and every link counted is one the player can actually click (main
- * namespace, different page, not removed by the sanitizer).
+ * reference-style sections dropped, and every link counted is one the
+ * player can actually click in the main body (main namespace, different
+ * page, not removed by the sanitizer).
  *
  * @param {string} html Parsoid article HTML.
  * @param {string} baseTitle Title of the page (resolves relative hrefs).
@@ -102,6 +150,9 @@ export function scanArticle(html, baseTitle) {
   // Same stripping the renderer applies: one source of truth, so every
   // counted link is one the player can see.
   removeArticleChrome(root);
+  // Plus reference-style sections: the picker's eligible links live in
+  // the main body only.
+  stripReferenceChrome(root);
 
   const seen = new Set();
   const links = [];
