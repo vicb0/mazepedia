@@ -13,7 +13,9 @@ import { t } from '../services/i18n.js';
  * stub, sometimes a pair with no sane path between them. This picker fixes
  * both failure modes:
  *
- *  - the start must pass a substance bar (prose length + link count);
+ *  - the start must pass a substance bar (prose length + link count,
+ *    main-body only: scanArticle strips reference-style sections and
+ *    citation lists before counting, so citation walls don't qualify);
  *  - the goal is *generated* by a single random walk: from the start's
  *    scanned links, keep picking a random link and travelling to its page
  *    until the walk depth (2/3/4 clicks, chosen by difficulty) is reached.
