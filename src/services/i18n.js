@@ -152,6 +152,7 @@ const STRINGS = {
       'Could not reach Wikipedia — please check your connection and ' +
       'try again in a moment.',
     choosingPages: 'Choosing your pages…',
+    slowFetch: "Wikipedia's taking its time...",
     andYourGoal: 'And your goal…',
     loadingPhrases: [
       'Dusting off the encyclopedia…',
@@ -259,6 +260,7 @@ const STRINGS = {
       'Não foi possível acessar a Wikipedia — verifique sua conexão e ' +
       'tente novamente em instantes.',
     choosingPages: 'Escolhendo suas páginas…',
+    slowFetch: 'A Wikipédia está demorando…',
     andYourGoal: 'E seu objetivo…',
     loadingPhrases: [
       'Limpando a poeira da enciclopédia…',
@@ -366,6 +368,7 @@ const STRINGS = {
       'No se pudo conectar con Wikipedia — comprueba tu conexión e ' +
       'inténtalo de nuevo en un momento.',
     choosingPages: 'Eligiendo tus páginas…',
+    slowFetch: 'Wikipedia se está tomando su tiempo…',
     andYourGoal: 'Y tu objetivo…',
     loadingPhrases: [
       'Sacudiendo el polvo de la enciclopedia…',

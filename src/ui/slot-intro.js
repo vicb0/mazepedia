@@ -38,11 +38,30 @@ export function createSlotIntro({ onDone } = {}) {
   heading.className = 'slot-heading';
   heading.textContent = t('choosingPages');
 
+  // Shown only when a pick phase runs past 5s (slow Wikipedia).
+  const slowHint = document.createElement('p');
+  slowHint.className = 'slot-slow';
+  slowHint.textContent = t('slowFetch');
+  slowHint.hidden = true;
+
   const startRow = makeRow(t('startRow'));
   const goalRow = makeRow(t('goalRow'));
 
-  panel.append(logoSlot, heading, startRow.wrap, goalRow.wrap);
+  panel.append(logoSlot, heading, slowHint, startRow.wrap, goalRow.wrap);
   overlay.append(panel);
+
+  let slowTimer = null;
+  function armSlow() {
+    clearTimeout(slowTimer);
+    slowHint.hidden = true;
+    slowTimer = setTimeout(() => {
+      slowHint.hidden = false;
+    }, 5000);
+  }
+  function disarmSlow() {
+    clearTimeout(slowTimer);
+    slowHint.hidden = true;
+  }
 
   /** Monotonic token to abandon a sequence (cancel / new game). */
   let runId = 0;
@@ -84,6 +103,7 @@ export function createSlotIntro({ onDone } = {}) {
     if (!overlay.hidden) return;
     overlay.hidden = false;
     heading.textContent = t('choosingPages');
+    armSlow();
 
     // Fresh reels: never show a previous game's landed titles.
     startRow.reel.reset();
@@ -140,6 +160,7 @@ export function createSlotIntro({ onDone } = {}) {
   async function begin(start, goal) {
     const id = ++runId;
     show();
+    disarmSlow(); // the start is known: the pick phase ended
 
     await flightDone; // the reels never start before the logo lands
     if (id !== runId) return;
@@ -158,9 +179,12 @@ export function createSlotIntro({ onDone } = {}) {
     let g = goal ?? pendingGoal;
     pendingGoal = null;
     if (!g) {
+      // The goal walk is the second slow phase: hint after 5s.
+      armSlow();
       g = await new Promise((resolve) => {
         goalWaiter = resolve;
       });
+      disarmSlow();
       goalWaiter = null;
     }
     if (id !== runId || !g) return;
@@ -183,6 +207,7 @@ export function createSlotIntro({ onDone } = {}) {
   function cancel() {
     runId++;
     prespun = false;
+    disarmSlow();
     startRow.reel.stop();
     goalRow.reel.stop();
     if (goalWaiter) goalWaiter(null);
