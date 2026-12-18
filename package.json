@@ -1,6 +1,6 @@
 {
   "name": "mazepedia",
-  "version": "1.3.3",
+  "version": "1.3.4",
   "description": "A serverless \"wiki race\" game: start on a random Wikipedia page, reach a random goal page by following article links. All state lives in the player's `localStorage`.",
   "main": "index.js",
   "scripts": {
