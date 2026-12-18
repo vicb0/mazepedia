@@ -89,6 +89,14 @@ const html = `<!DOCTYPE html>
   <!-- Empty data-URI icon: stop browsers probing /favicon.ico (404 spam). -->
   <link rel="icon" href="data:," />
   <link rel="stylesheet" href="./base.css?v=${v}" />
+  <!-- Apply the stored theme before first paint (no flash). -->
+  <script>
+    try {
+      const t = JSON.parse(localStorage.getItem('mazepedia:theme:v1'));
+      if (t === 'light' || t === 'dark')
+        document.documentElement.dataset.theme = t;
+    } catch {}
+  </script>
 </head>
 <body>
   <!-- Application root: the router renders the active screen here. -->

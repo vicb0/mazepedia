@@ -5,6 +5,7 @@ import { playStart, playResume, playBell, playDuck } from '../services/audio.js'
 import { createWordmark, logoSvgString } from '../ui/logo.js';
 import { createVolumeControl } from '../ui/volume-control.js';
 import { createLangPicker } from '../ui/lang-picker.js';
+import { createThemeToggle } from '../ui/theme-toggle.js';
 import { createEraseDataButton } from '../ui/erase-data.js';
 import { showToast } from '../ui/toast.js';
 import { onKonamiUnlock, isKonamiUnlocked } from '../ui/konami.js';
@@ -57,10 +58,15 @@ export function createMenuScreen(router) {
           else playBell();
         }
       });
-      // Top-left corner: language picker; erase control sits bottom-right.
+      // Top-left corner: language picker; erase control sits bottom-right;
+      // theme toggle + volume share the top-right corner.
       const corner = document.createElement('div');
       corner.className = 'menu-corner';
       corner.append(createLangPicker());
+      const volume = createVolumeControl();
+      const topRight = document.createElement('div');
+      topRight.className = 'menu-topright';
+      topRight.append(createThemeToggle(), volume.element);
 
       // Bottom-left corner: the vibecoded signature + MIT license.
       const footer = document.createElement('div');
@@ -88,7 +94,7 @@ export function createMenuScreen(router) {
         footer.append(ver);
       }
 
-      el.append(corner, hero(logo), createEraseDataButton(), footer);
+      el.append(corner, topRight, hero(logo), createEraseDataButton(), footer);
 
       const saved = loadGame();
 
@@ -251,9 +257,6 @@ export function createMenuScreen(router) {
         histSec.append(list);
         el.append(histSec);
       }
-
-      const volume = createVolumeControl();
-      el.append(volume.element);
 
       return el;
     },

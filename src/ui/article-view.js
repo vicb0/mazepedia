@@ -1,5 +1,6 @@
 import { sanitizeHtml } from '../utils/sanitize.js';
 import { removeArticleChrome } from '../utils/chrome.js';
+import { onThemeChange } from './theme.js';
 
 /**
  * Turn raw Wikipedia article HTML into a renderable fragment:
@@ -12,6 +13,17 @@ import { removeArticleChrome } from '../utils/chrome.js';
 export function articleFragment(html) {
   const body = sanitizeHtml(html);
   removeArticleChrome(body);
+
+  // Wide tables (standings, brackets, vcard infoboxes) overflow phone
+  // screens: give each its own horizontal scroll box. The float-right
+  // placement of infoboxes on wide screens moves to the wrapper via the
+  // :has rule in base.css (a wrapper div would break the float context).
+  for (const table of body.querySelectorAll('table')) {
+    const wrap = document.createElement('div');
+    wrap.className = 'table-scroll';
+    table.replaceWith(wrap);
+    wrap.append(table);
+  }
 
   const scope = document.createElement('div');
   scope.className = 'mw-parser-output';
@@ -38,6 +50,27 @@ function contrastRatio(l1, l2) {
 }
 
 /**
+ * True when a computed background paints nothing. getComputedStyle
+ * spells transparency `rgba(0, 0, 0, 0)`, never the literal `transparent`
+ * — checking only the string stops the ancestor walk at the first
+ * see-through element and judges text against black.
+ */
+function isTransparentBg(color) {
+  return !color || color === 'transparent' || /^rgba\(0, 0, 0, 0\)$/.test(color);
+}
+
+/**
+ * Inline overrides the readability pass has set, per root — so a re-run
+ * (theme flip) can clear stale decisions before judging again. A root's
+ * overrides never outlive the root itself: WeakMap.
+ */
+const passOverrides = new WeakMap();
+
+/** Roots that re-run the pass on theme changes (toggled or system). */
+const watchedRoots = new Set();
+let watching = false;
+
+/**
  * Readability pass, run on an ATTACHED article root (computed styles need
  * layout). Two leaks are fixed:
  *  - a light background (bracket tables, standings boxes) with our light
@@ -46,9 +79,24 @@ function contrastRatio(l1, l2) {
  *    but rely on the skin for it): brighten the text to the theme's.
  * Light-bg cells with dark text stay as-is; readable pairs are untouched.
  *
+ * Re-runnable: clears its own inline overrides first, and re-runs itself
+ * on every theme change while the root is connected — Wikipedia's
+ * class-based palettes don't follow our theme, so the same markup needs
+ * different fixes per theme.
+ *
  * @param {ParentNode} root Attached article root.
  */
 export function applyThemeContrastPass(root) {
+  // Drop overrides from a previous run; record this run's as we go.
+  const prev = passOverrides.get(root);
+  if (prev) for (const [el, prop] of prev) el.style.removeProperty(prop);
+  const overrides = [];
+  passOverrides.set(root, overrides);
+  const set = (el, prop, value) => {
+    el.style.setProperty(prop, value);
+    overrides.push([el, prop]);
+  };
+
   // Effective background = nearest non-transparent ancestor's, memoised:
   // articles are thousands of elements and most share their table's bg.
   const bgCache = new Map();
@@ -63,7 +111,7 @@ export function applyThemeContrastPass(root) {
       }
       const b = getComputedStyle(node).backgroundColor;
       chain.push(node);
-      if (b && b !== 'transparent') {
+      if (!isTransparentBg(b)) {
         bg = b;
         break;
       }
@@ -79,22 +127,22 @@ export function applyThemeContrastPass(root) {
 
     // Light-background leak: only elements that paint their own bright
     // background (table cells, standings boxes) get moved onto the card.
-    if (ownBg && ownBg !== 'transparent' && luminance(ownBg) >= 0.55) {
+    if (!isTransparentBg(ownBg) && luminance(ownBg) >= 0.55) {
       if (luminance(cs.color) < 0.55) continue; // light bg + dark text: readable
-      el.style.setProperty('background-color', 'var(--card)');
+      set(el, 'background-color', 'var(--card)');
       // A flip changes descendants' effective backgrounds: re-walk.
       bgCache.clear();
       // Same light-palette leak via shadows: standings captions frame
       // themselves with white inset bars — drop bright ones.
       const shadowColors = cs.boxShadow.match(/rgba?\([^)]*\)/g) ?? [];
       if (shadowColors.some((c) => luminance(c) >= 0.55)) {
-        el.style.boxShadow = 'none';
+        set(el, 'box-shadow', 'none');
       }
       // And via borders (bright outlines): normalize them to the theme's.
       const brightBorder = ['Top', 'Right', 'Bottom', 'Left'].some(
         (side) => luminance(cs[`border${side}Color`]) >= 0.55,
       );
-      if (brightBorder) el.style.setProperty('border-color', 'var(--border)');
+      if (brightBorder) set(el, 'border-color', 'var(--border)');
       continue;
     }
 
@@ -107,7 +155,20 @@ export function applyThemeContrastPass(root) {
       luminance(bg) < 0.55 &&
       contrastRatio(luminance(bg), luminance(cs.color)) < 3
     ) {
-      el.style.setProperty('color', 'var(--on-dark)');
+      set(el, 'color', 'var(--on-dark)');
+    }
+  }
+
+  // Subscribe once: re-judge every watched root whenever the theme flips.
+  if (!watchedRoots.has(root)) {
+    watchedRoots.add(root);
+    if (!watching) {
+      watching = true;
+      onThemeChange(() => {
+        for (const r of watchedRoots) {
+          if (r.isConnected) applyThemeContrastPass(r);
+        }
+      });
     }
   }
 }

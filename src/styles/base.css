@@ -21,6 +21,17 @@
 
 /* --- Design tokens --- */
 
+/* Theme toggle: data-theme on <html> overrides the system preference.
+   color-scheme is inherited, and every light-dark() token below resolves
+   against it — so flipping the attribute flips the whole palette. */
+html[data-theme='light'] {
+  color-scheme: light;
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+}
+
 :root {
   color-scheme: light dark;
 
@@ -178,6 +189,23 @@ html > body {
   gap: 0.5rem;
 }
 
+/* Top-right corner: theme toggle + volume button, side by side. */
+.menu-topright {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  z-index: 20;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+/* Static inside the corner row: .volume-control's own absolute corner
+   positioning would double-shift it out of the flex layout. */
+.menu-topright .volume-control {
+  position: static;
+}
+
 .lang-picker {
   position: relative;
 }
@@ -259,6 +287,21 @@ html > body {
   margin-left: auto;
 }
 
+/* Theme toggle: pinned top-right on the menu and win screens; the game
+   puts its instance inside the HUD actions instead. */
+.theme-corner {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 20;
+}
+
+.theme-toggle svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+
 /* Menu footer: signature + license pinned to the bottom left. */
 .menu-footer {
   position: fixed;
@@ -267,6 +310,15 @@ html > body {
   z-index: 20;
   font-size: 0.8rem;
   color: var(--muted);
+}
+
+/* Narrow phones: the footer would run into the erase button pinned at
+   the bottom right — cap its width so it wraps to a second line instead
+   of colliding. */
+@media (max-width: 30rem) {
+  .menu-footer {
+    max-width: calc(100vw - 9rem);
+  }
 }
 
 .menu-footer-link {
@@ -520,6 +572,9 @@ html > body {
 .logo-wordmark svg {
   display: block;
   height: auto;
+  /* The width attribute (300) is a fixed size: cap it so narrow phones
+     scale the lockup down instead of overflowing the screen padding. */
+  max-width: 100%;
   /* Let the globe's float animation rise above the viewBox without
      being clipped (SVG default is overflow: hidden). */
   overflow: visible;
@@ -648,7 +703,10 @@ html > body {
   border: 1px solid var(--border);
   font-size: 0.85rem;
   color: var(--muted);
-  max-width: 22rem;
+  /* Cap at the row width as well: 22rem alone overflows narrow phones,
+     and min-width: 0 lets the chip shrink as a flex item of the HUD. */
+  min-width: 0;
+  max-width: min(22rem, 100%);
 }
 
 .chip strong {
@@ -657,6 +715,9 @@ html > body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  /* min-width: auto would keep the nowrap title at full width and push
+     the chip past the viewport; 0 lets the ellipsis engage. */
+  min-width: 0;
 }
 
 .chip-goal {
@@ -710,6 +771,8 @@ button.chip:hover {
 .article {
   padding: 0.5rem 0 0;
   scroll-margin-top: 4.5rem;
+  /* The HUD wraps to two rows on narrow screens; 4.5rem would park the
+     article title underneath the sticky bar after a scroll. */
   line-height: 1.65;
   overflow-wrap: break-word;
   overflow-anchor: none; /* images loading must not shift the reader's view */
@@ -771,6 +834,31 @@ button.chip:hover {
   margin: 1rem 0;
 }
 
+/* Two-row HUD on narrow screens: keep the title clear of the sticky bar. */
+@media (max-width: 48rem) {
+  .article {
+    scroll-margin-top: 9.5rem;
+  }
+}
+
+/* Parsoid also wraps thumbnails in these float divs: cap the wrapper too,
+   or its shrink-to-fit box keeps the image's intrinsic width and
+   overflows narrow screens (the figure rule above can't reach it). */
+.mw-parser-output .floatright,
+.mw-parser-output .floatleft {
+  max-width: min(50%, 22rem);
+}
+
+/* Location-map templates overlay region labels at desktop pixel offsets
+   (left:290px & co). Inside a capped float those offsets fall outside
+   the viewport; the same places are linked in prose anyway. */
+@media (max-width: 40em) {
+  .mw-parser-output .floatright [style*="position:absolute"],
+  .mw-parser-output .floatleft [style*="position:absolute"] {
+    display: none;
+  }
+}
+
 /* Vector skin floats Parsoid file thumbnails to the right; replicate the
    placement so images sit in a proper side panel with text wrapping. */
 .mw-parser-output figure[typeof~="mw:File/Thumb"],
@@ -798,6 +886,12 @@ button.chip:hover {
   margin-top: 0.35rem;
   font-size: 0.85rem;
   color: var(--muted);
+}
+
+/* Horizontal scroll box for wide tables (see articleFragment). */
+.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 .article table {
@@ -829,9 +923,12 @@ button.chip:hover {
   font-weight: 700;
 }
 
-/* Float matches Module:Infobox's TemplateStyles breakpoint (640px). */
+/* Float matches Module:Infobox's TemplateStyles breakpoint (640px). The
+   infobox sits inside its .table-scroll wrapper (see articleFragment), so
+   the float lives on the wrapper; below the breakpoint the wrapper is a
+   plain full-width box whose table scrolls sideways when too wide. */
 @media (min-width: 40em) {
-  .article table.infobox {
+  .article .table-scroll:has(> table.infobox) {
     float: right;
     clear: right;
     width: 22em;
@@ -1178,7 +1275,8 @@ button.chip:hover {
 
 .slot-reel {
   display: inline-block;
-  max-width: 32ch;
+  /* 32ch of 1.4rem type exceeds a phone's width on long titles. */
+  max-width: min(32ch, 86vw);
   min-width: 16ch;
   padding: 0.5rem 1.2rem;
   font-size: 1.4rem;

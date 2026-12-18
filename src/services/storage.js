@@ -15,6 +15,7 @@ const STATS_KEY = 'mazepedia:stats:v1';
 const VOLUME_KEY = 'mazepedia:volume:v1';
 const LANG_KEY = 'mazepedia:lang:v1';
 const HISTORY_KEY = 'mazepedia:history:v1';
+const THEME_KEY = 'mazepedia:theme:v1';
 const SAVE_VERSION = 1;
 
 /** How many finished/in-progress games the menu keeps. */
@@ -156,6 +157,20 @@ export function loadLang() {
 /** @param {string} value One of LANGUAGES. */
 export function saveLang(value) {
   writeJson(LANG_KEY, value);
+}
+
+/**
+ * @returns {'light' | 'dark' | null} Stored theme preference; null means
+ *   "follow the system" (the default).
+ */
+export function loadTheme() {
+  const value = readJson(THEME_KEY);
+  return value === 'light' || value === 'dark' ? value : null;
+}
+
+/** @param {'light' | 'dark'} value */
+export function saveTheme(value) {
+  writeJson(THEME_KEY, value);
 }
 
 /**

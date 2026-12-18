@@ -10,6 +10,7 @@ import { createSlotIntro } from '../ui/slot-intro.js';
 import { createLoadingScreen } from '../ui/loading-screen.js';
 import { flyLogo } from '../ui/logo-flight.js';
 import { createLogo } from '../ui/logo.js';
+import { createThemeToggle } from '../ui/theme-toggle.js';
 
 /**
  * Game screen.
@@ -122,7 +123,11 @@ export function createGameScreen(router) {
       actions.className = 'hud-actions';
       backButton = makeButton(t('back'), () => engine.back());
       backButton.disabled = true;
-      actions.append(backButton, makeButton(t('menuBtn'), goMenu));
+      actions.append(
+        backButton,
+        makeButton(t('menuBtn'), goMenu),
+        createThemeToggle(),
+      );
 
       const hudInner = document.createElement('div');
       hudInner.className = 'hud-inner';

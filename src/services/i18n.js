@@ -158,6 +158,7 @@ const STRINGS = {
     erase: 'Erase',
     vibecoded: 'Vibecoded with Qwen4',
     mitLicense: 'MIT License',
+    themeToggle: 'Toggle light/dark theme',
     notTranslatedBody:
       'The game in progress stays in its original language. New games ' +
       'will use the selected language.',
@@ -245,6 +246,7 @@ const STRINGS = {
     erase: 'Apagar',
     vibecoded: 'Vibecodado com Qwen4',
     mitLicense: 'Licença MIT',
+    themeToggle: 'Alternar tema claro/escuro',
     notTranslatedBody:
       'O jogo em andamento continua no idioma original. Os novos jogos ' +
       'usarão o idioma selecionado.',
@@ -332,6 +334,7 @@ const STRINGS = {
     erase: 'Borrar',
     vibecoded: 'Vibecodeado con Qwen4',
     mitLicense: 'Licencia MIT',
+    themeToggle: 'Cambiar tema claro/oscuro',
     notTranslatedBody:
       'El juego en curso sigue en su idioma original. Los nuevos juegos ' +
       'usarán el idioma seleccionado.',

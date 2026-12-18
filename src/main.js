@@ -8,6 +8,7 @@ import { createMenuScreen } from './screens/menu.js';
 import { createGameScreen } from './screens/game.js';
 import { createWinScreen } from './screens/win.js';
 import { logoSvgString } from './ui/logo.js';
+import { effectiveDark, onThemeChange } from './ui/theme.js';
 
 const container = document.querySelector('#app');
 if (!container) throw new Error('Missing #app container in index.html');
@@ -25,19 +26,20 @@ router.register(createGameScreen(router));
 router.register(createWinScreen(router));
 
 // Wikipedia TemplateStyles dark-mode rules are gated on these skin
-// classes; mirror the OS preference so they work inside our app.
-const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+// classes; mirror the EFFECTIVE theme (stored preference, else the OS
+// preference) so they work inside our app.
 function syncSkinClasses() {
+  const dark = effectiveDark();
   document.documentElement.classList.toggle(
     'skin-theme-clientpref-night',
-    darkQuery.matches,
+    dark,
   );
   document.documentElement.classList.toggle(
     'skin-theme-clientpref-os',
-    darkQuery.matches,
+    dark,
   );
 }
 syncSkinClasses();
-darkQuery.addEventListener('change', syncSkinClasses);
+onThemeChange(syncSkinClasses);
 
 router.go('menu');
