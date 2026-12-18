@@ -44,6 +44,7 @@ html[data-theme='dark'] {
   --accent-soft: light-dark(#dbe7ff, #1d2c49);
   --border: light-dark(#dfe3ea, #2a3140);
   --danger: light-dark(#b91c1c, #f87171);
+  --warning: light-dark(#b45309, #fbbf24);
   --shadow: 0 1px 2px rgb(16 24 40 / 6%), 0 8px 24px rgb(16 24 40 / 8%);
   --radius: 12px;
 
@@ -310,6 +311,23 @@ html > body {
 
 /* Author display rules outrank the UA [hidden] rule — override both. */
 .carousel-arrow[hidden] {
+  display: none;
+}
+
+/* Theme disclaimer: loud amber callout, only while a topic is picked. */
+.theme-disclaimer {
+  max-width: 24rem;
+  margin: 0.15rem 0 0;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid color-mix(in srgb, var(--warning) 55%, var(--border));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--warning) 12%, var(--card));
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.theme-disclaimer[hidden] {
   display: none;
 }
 

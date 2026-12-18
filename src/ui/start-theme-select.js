@@ -63,10 +63,17 @@ export function createStartThemeSelect() {
   };
   applyActive();
 
+  // Loud amber callout: a picked theme only curates the start page.
+  const disclaimer = document.createElement('p');
+  disclaimer.className = 'theme-disclaimer';
+  disclaimer.textContent = t('themeDisclaimer');
+  disclaimer.hidden = selected === 'random';
+
   const select = (theme) => {
     if (theme === selected) return;
     selected = theme;
     applyActive();
+    disclaimer.hidden = theme === 'random';
     playThemePick(theme);
     saveStartTheme(theme);
   };
@@ -119,7 +126,7 @@ export function createStartThemeSelect() {
   const row = document.createElement('div');
   row.className = 'carousel';
   row.append(prev, track, next);
-  wrap.append(label, row);
+  wrap.append(label, row, disclaimer);
 
   // Centre the saved pick on first paint (before snap fights us).
   queueMicrotask(() => {

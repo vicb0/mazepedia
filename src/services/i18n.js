@@ -94,6 +94,8 @@ const STRINGS = {
     themeCinema: 'Cinema',
     themePolitics: 'Politics',
     themeReligion: 'Religion',
+    themeDisclaimer:
+      '⚠️ Heads-up: the theme only picks the start — the goal can land anywhere on Wikipedia.',
     carouselPrev: 'Previous theme',
     carouselNext: 'Next theme',
     startPlaying: 'Start playing',
@@ -199,6 +201,8 @@ const STRINGS = {
     themeCinema: 'Cinema',
     themePolitics: 'Política',
     themeReligion: 'Religião',
+    themeDisclaimer:
+      '⚠️ Atenção: o tema só escolhe o início — o objetivo pode cair em qualquer lugar da Wikipédia.',
     carouselPrev: 'Tema anterior',
     carouselNext: 'Próximo tema',
     startPlaying: 'Começar a jogar',
@@ -304,6 +308,8 @@ const STRINGS = {
     themeCinema: 'Cine',
     themePolitics: 'Política',
     themeReligion: 'Religión',
+    themeDisclaimer:
+      '⚠️ Aviso: el tema solo elige el inicio — el objetivo puede caer en cualquier lugar de Wikipedia.',
     carouselPrev: 'Tema anterior',
     carouselNext: 'Siguiente tema',
     startPlaying: 'Empezar a jugar',
