@@ -156,6 +156,30 @@ export function playDifficulty(level) {
 }
 
 /**
+ * Start-theme pick: a signature blip per topic — music gets a little
+ * interval chime, games an arcade square arpeggio, science a sine ping
+ * with an octave sparkle, random a neutral pluck.
+ */
+export function playThemePick(theme) {
+  const v = volume();
+  if (!v) return;
+  const t = context().currentTime;
+  if (theme === 'music') {
+    note(659.25, t, { type: 'sine', peak: 0.12 * v, decay: 0.18 });
+    note(987.77, t + 0.09, { type: 'sine', peak: 0.12 * v, decay: 0.26 });
+  } else if (theme === 'games') {
+    [523.25, 783.99, 1046.5].forEach((f, i) => {
+      note(f, t + i * 0.06, { type: 'square', peak: 0.055 * v, decay: 0.09 });
+    });
+  } else if (theme === 'science') {
+    note(440, t, { type: 'sine', peak: 0.12 * v, decay: 0.12 });
+    note(880, t + 0.02, { type: 'sine', peak: 0.06 * v, decay: 0.32 });
+  } else {
+    note(587.33, t, { type: 'triangle', peak: 0.1 * v, decay: 0.14 });
+  }
+}
+
+/**
  * "Back to the menu": a calm, quiet descending pair (D5-A4, sine) —
  * softer and shorter than playResume's welcome-back chime.
  */

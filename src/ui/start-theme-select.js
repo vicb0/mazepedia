@@ -1,5 +1,6 @@
 import { t } from '../services/i18n.js';
 import { loadStartTheme, saveStartTheme, START_THEMES } from '../services/storage.js';
+import { playThemePick } from '../services/audio.js';
 
 /**
  * Start-theme dropdown: picks which portal's curated links the start page
@@ -17,6 +18,8 @@ export function createStartThemeSelect() {
   label.className = 'start-theme-label';
   label.textContent = t('theme');
 
+  const field = document.createElement('div');
+  field.className = 'start-theme-field';
   const select = document.createElement('select');
   select.className = 'start-theme-select';
   for (const theme of START_THEMES) {
@@ -28,8 +31,12 @@ export function createStartThemeSelect() {
     select.append(option);
   }
   select.value = loadStartTheme();
-  select.addEventListener('change', () => saveStartTheme(select.value));
+  select.addEventListener('change', () => {
+    playThemePick(select.value);
+    saveStartTheme(select.value);
+  });
+  field.append(select);
 
-  wrap.append(label, select);
+  wrap.append(label, field);
   return wrap;
 }
