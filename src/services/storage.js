@@ -17,6 +17,7 @@ const LANG_KEY = 'mazepedia:lang:v1';
 const HISTORY_KEY = 'mazepedia:history:v1';
 const THEME_KEY = 'mazepedia:theme:v1';
 const DIFFICULTY_KEY = 'mazepedia:difficulty:v1';
+const START_THEME_KEY = 'mazepedia:start-theme:v1';
 const SAVE_VERSION = 1;
 
 /** How many finished/in-progress games the menu keeps. */
@@ -183,6 +184,20 @@ export function loadDifficulty() {
 /** @param {'easy' | 'medium' | 'hard'} value */
 export function saveDifficulty(value) {
   writeJson(DIFFICULTY_KEY, value);
+}
+
+/** Start themes the dropdown offers ('random' = plain random start). */
+export const START_THEMES = ['random', 'music', 'games', 'science'];
+
+/** @returns {string} Stored start theme, defaulting to 'random'. */
+export function loadStartTheme() {
+  const value = readJson(START_THEME_KEY);
+  return START_THEMES.includes(value) ? value : 'random';
+}
+
+/** @param {string} value One of START_THEMES. */
+export function saveStartTheme(value) {
+  writeJson(START_THEME_KEY, value);
 }
 
 /**

@@ -28,10 +28,12 @@ import { t } from '../services/i18n.js';
  *    even through redirects) and must not be a stub itself.
  */
 
-/** Start page quality bar (scanned prose chars / clickable links). */
+/** Start pages quality bar (scanned prose chars / clickable links). */
 const START_MIN_CHARS = 1200;
 const START_MIN_LINKS = 8;
 const START_TRIES = 4;
+/** Portal-pool draws tried per themed start before falling back. */
+const POOL_TRIES = 8;
 
 /** Goal quality bar: the landing article must have at least this much
  *  prose and clickable links. */
@@ -46,16 +48,23 @@ const WALK_MAX_PAGES = 40;
 
 /**
  * Pick a balanced pair.
- * @param {{ onStarted?: (title: string) => void, depth?: number }} [opts]
- *   `onStarted` fires as soon as the start page is chosen, before the goal
- *   walk — callers can show progress (the slot intro) meanwhile. `depth`
- *   is the walk length in clicks (see DIFFICULTY_DEPTH), default medium.
+ * @param {{ onStarted?: (title: string) => void, depth?: number,
+ *   themeTitles?: string[] | null }} [opts] `onStarted` fires as soon as
+ *   the start page is chosen, before the goal walk — callers can show
+ *   progress (the slot intro) meanwhile. `depth` is the walk length in
+ *   clicks (see DIFFICULTY_DEPTH), default medium. `themeTitles` is the
+ *   portal pool for a chosen start theme; when given, starts are drawn
+ *   from it before falling back to plain random rolls.
  * @returns {Promise<{ start: string, goal: string, startHtml: string }>}
  *   `startHtml` is the already-fetched start article (the engine seeds its
  *   cache with it, so the game doesn't fetch the page twice).
  */
-export async function pickBalancedPair({ onStarted, depth = DEFAULT_DEPTH } = {}) {
-  const start = await pickStart();
+export async function pickBalancedPair({
+  onStarted,
+  depth = DEFAULT_DEPTH,
+  themeTitles = null,
+} = {}) {
+  const start = await pickStart(themeTitles);
   onStarted?.(start.title);
 
   // One random walk out of the start's links; backtracks on failures.
@@ -149,8 +158,26 @@ async function walkGoal(start, depth) {
 
 /** Random start pages until one passes the substance bar (best effort).
  *  Attempts run in parallel: a slow roll can't stack retry latency on top
- *  of retry latency while the intro sits idle. */
-async function pickStart() {
+ *  of retry latency while the intro sits idle. With a theme pool, up to
+ *  POOL_TRIES shuffled pool links are tried first, sequentially. */
+async function pickStart(themeTitles) {
+  if (themeTitles?.length) {
+    for (const title of shuffled(themeTitles).slice(0, POOL_TRIES)) {
+      try {
+        const html = await getArticleHtml(title);
+        const scan = scanArticle(html, title);
+        if (
+          scan.textLength >= START_MIN_CHARS &&
+          scan.links.length >= START_MIN_LINKS
+        ) {
+          return { title, html, scan };
+        }
+      } catch {
+        // Dead fetch (rate limit blip, vanished page): next pool link.
+      }
+    }
+  }
+
   /** Errors from failed attempts, for the all-fail message below. */
   const errors = [];
   const tries = Array.from({ length: START_TRIES }, async () => {

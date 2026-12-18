@@ -63,6 +63,41 @@ export async function getRandomArticleTitle() {
 }
 
 /**
+ * Portal pages per start theme, per edition: editor-curated theme pools.
+ * (Top-level theme *categories* are too shallow to sample from — en/es
+ * hold almost no direct article members — portals do the curation.)
+ */
+export const THEME_PORTALS = {
+  music: { en: 'Portal:Music', pt: 'Portal:Música', es: 'Portal:Música' },
+  games: {
+    en: 'Portal:Video games',
+    pt: 'Portal:Jogos eletrônicos',
+    es: 'Portal:Videojuegos',
+  },
+  science: { en: 'Portal:Science', pt: 'Portal:Ciência', es: 'Portal:Ciencia' },
+};
+
+/**
+ * Curated link pool of the current edition's portal for a start theme.
+ * @param {keyof typeof THEME_PORTALS} theme
+ * @returns {Promise<string[]>} main-namespace link titles (page order).
+ */
+export async function getThemePortalTitles(theme) {
+  const portal = THEME_PORTALS[theme]?.[wikiLang];
+  if (!portal) return [];
+  const url =
+    `${actionApi()}?action=query&titles=${encodeURIComponent(portal)}` +
+    '&prop=links&plnamespace=0&pllimit=500' +
+    '&format=json&formatversion=2&origin=*';
+
+  const res = await fetch(url);
+  if (!res.ok) throw httpError(res);
+
+  const data = await res.json();
+  return data?.query?.pages?.[0]?.links?.map((l) => l.title) ?? [];
+}
+
+/**
  * Fetch page metadata (existence + wikitext length) for a list of titles,
  * in batches of 50, resolving redirects to canonical titles.
  *

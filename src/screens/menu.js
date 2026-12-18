@@ -8,6 +8,7 @@ import { createLangPicker } from '../ui/lang-picker.js';
 import { createThemeToggle } from '../ui/theme-toggle.js';
 import { createGithubLink } from '../ui/github-link.js';
 import { createDifficultyPicker } from '../ui/difficulty-picker.js';
+import { createStartThemeSelect } from '../ui/start-theme-select.js';
 import { createEraseDataButton } from '../ui/erase-data.js';
 import { showToast } from '../ui/toast.js';
 import { onKonamiUnlock, isKonamiUnlocked } from '../ui/konami.js';
@@ -123,7 +124,13 @@ export function createMenuScreen(router) {
         });
       });
 
-      colNew.append(newTitle, newDesc, createDifficultyPicker(), startButton);
+      colNew.append(
+        newTitle,
+        newDesc,
+        createDifficultyPicker(),
+        createStartThemeSelect(),
+        startButton,
+      );
 
       // DEV AID: open any Wikipedia page (title or full URL) to check it
       // loads and renders properly. Same Konami gate; delete before

@@ -2,6 +2,7 @@ import {
   getArticleHtml,
   resolveTitle,
   setWikiLang,
+  getThemePortalTitles,
 } from '../services/wikipedia.js';
 import { parseArticleTitle, scanArticle } from './links.js';
 import { pickBalancedPair, DIFFICULTY_DEPTH } from './pair-picker.js';
@@ -18,6 +19,7 @@ import {
   updateGameRecord,
   loadLang,
   loadDifficulty,
+  loadStartTheme,
 } from '../services/storage.js';
 
 /**
@@ -111,6 +113,13 @@ export function createGameEngine({ onChange }) {
     emit();
 
     try {
+      // A chosen start theme narrows the start pool to its portal's
+      // curated links; a failed portal fetch degrades to plain random.
+      const theme = loadStartTheme();
+      const themeTitles =
+        theme === 'random'
+          ? null
+          : await getThemePortalTitles(theme).catch(() => null);
       const picked = await pickBalancedPair({
         onStarted: (title) => {
           if (nav !== navId) return;
@@ -121,6 +130,7 @@ export function createGameEngine({ onChange }) {
         },
         // The menu's difficulty selector sets the walk length.
         depth: DIFFICULTY_DEPTH[loadDifficulty()],
+        themeTitles,
       });
       let { start, goal } = picked;
       if (nav !== navId) return;
