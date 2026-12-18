@@ -629,6 +629,7 @@ html > body {
   align-items: center;
   justify-content: center;
   gap: 0.6rem;
+  flex-wrap: wrap;
 }
 
 .menu-col-head .menu-col-title {
@@ -829,6 +830,11 @@ html > body {
      and min-width: 0 lets the chip shrink as a flex item of the HUD. */
   min-width: 0;
   max-width: min(22rem, 100%);
+}
+
+/* The author display above outranks the UA [hidden] rule. */
+.chip[hidden] {
+  display: none;
 }
 
 .chip strong {

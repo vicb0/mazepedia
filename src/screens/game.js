@@ -1,7 +1,7 @@
 import { createGameEngine } from '../game/engine.js';
 import { parseArticleTitle } from '../game/links.js';
 import { wikiHost } from '../services/wikipedia.js';
-import { t } from '../services/i18n.js';
+import { t, settingsText } from '../services/i18n.js';
 import { playStep, playToMenu } from '../services/audio.js';
 import { onKonamiInput } from '../ui/konami.js';
 import { articleFragment, applyThemeContrastPass } from '../ui/article-view.js';
@@ -24,7 +24,7 @@ import { createGithubLink } from '../ui/github-link.js';
  */
 export function createGameScreen(router) {
   /** Screen elements referenced by the render flow. */
-  let hudStart, hudGoal, hudSteps, statusEl, articleEl, articleTitle;
+  let hudStart, hudGoal, hudSteps, hudSettings, hudSettingsChip, statusEl, articleEl, articleTitle;
   let backButton;
 
   /** Last rendered page title, used to scroll back to the top on page change. */
@@ -114,6 +114,14 @@ export function createGameScreen(router) {
       hudSteps.textContent = '0';
       stepsChip.append(t('stepsLabel'), hudSteps);
 
+      // Difficulty · theme of this game (hidden for old saves / dev opens).
+      const settingsChip = document.createElement('span');
+      settingsChip.className = 'chip';
+      hudSettingsChip = settingsChip;
+      hudSettings = document.createElement('strong');
+      settingsChip.append(hudSettings);
+      settingsChip.hidden = true;
+
       // "Back to the menu" — shared by the HUD logo and the Menu button.
       const goMenu = () => {
         playToMenu();
@@ -146,7 +154,7 @@ export function createGameScreen(router) {
           goMenu();
         }
       });
-      hudInner.append(hudLogo, race, stepsChip, actions);
+      hudInner.append(hudLogo, race, stepsChip, settingsChip, actions);
       hud.append(hudInner);
 
       // --- Transient status line (loading / notices / errors) ---
@@ -441,6 +449,9 @@ export function createGameScreen(router) {
     hudStart.textContent = state.start || '…';
     hudGoal.textContent = state.goal || '…';
     hudSteps.textContent = String(Math.max(state.history.length - 1, 0));
+    const settings = settingsText(state.difficulty, state.theme);
+    hudSettingsChip.hidden = !settings;
+    if (settings) hudSettings.textContent = settings;
 
     backButton.disabled = state.history.length <= 1 || state.status !== 'playing';
 

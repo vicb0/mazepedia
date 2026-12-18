@@ -99,6 +99,8 @@ export function createGameEngine({ onChange }) {
     cache.clear();
     clearGame(); // an explicit new game discards any saved session
     // Fully fresh state: stale start/goal/history must not linger.
+    const theme = loadStartTheme();
+    const difficulty = loadDifficulty();
     state = {
       status: 'loading',
       start: null,
@@ -107,6 +109,8 @@ export function createGameEngine({ onChange }) {
       path: null,
       recId: null,
       lang: loadLang(),
+      difficulty,
+      theme,
       html: '',
       notice: null,
     };
@@ -115,7 +119,6 @@ export function createGameEngine({ onChange }) {
     try {
       // A chosen start theme narrows the start pool to its portal's
       // curated links; a failed portal fetch degrades to plain random.
-      const theme = loadStartTheme();
       const themeTitles =
         theme === 'random'
           ? null
@@ -129,7 +132,7 @@ export function createGameEngine({ onChange }) {
           emit();
         },
         // The menu's difficulty selector sets the walk length.
-        depth: DIFFICULTY_DEPTH[loadDifficulty()],
+        depth: DIFFICULTY_DEPTH[difficulty],
         themeTitles,
       });
       let { start, goal } = picked;
@@ -174,7 +177,14 @@ export function createGameEngine({ onChange }) {
   /** Put a freshly fetched start article into play. */
   function beginPlaying(nav, start, goal, html, path, record = true) {
     recId = record
-      ? addGameRecord({ start, goal, path: path ?? null, lang: state.lang })
+      ? addGameRecord({
+          start,
+          goal,
+          path: path ?? null,
+          lang: state.lang,
+          difficulty: state.difficulty,
+          theme: state.theme,
+        })
       : null;
     state = {
       status: 'playing',
@@ -184,6 +194,8 @@ export function createGameEngine({ onChange }) {
       path: path ?? null,
       recId,
       lang: state.lang,
+      difficulty: state.difficulty,
+      theme: state.theme,
       html,
       notice: null,
     };
@@ -218,6 +230,9 @@ export function createGameEngine({ onChange }) {
       path: null,
       recId: null,
       lang,
+      // A replay is a fresh game: the menu's current settings apply.
+      difficulty: loadDifficulty(),
+      theme: loadStartTheme(),
       html: '',
       notice: null,
     };
@@ -311,6 +326,8 @@ export function createGameEngine({ onChange }) {
         path: saved.path ?? null,
         recId,
         lang: saved.lang,
+        difficulty: saved.difficulty,
+        theme: saved.theme,
         html,
         notice: null,
       };

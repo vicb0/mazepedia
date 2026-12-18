@@ -73,7 +73,7 @@ function isValidSave(data) {
  * language switch never breaks a resume. Both optional and
  * best-effort.
  */
-export function saveGame({ start, goal, history, path, recId, lang }) {
+export function saveGame({ start, goal, history, path, recId, lang, difficulty, theme }) {
   const validPath =
     Array.isArray(path) && path.length > 0 &&
     path.every((t) => typeof t === 'string' && t.length > 0)
@@ -87,6 +87,8 @@ export function saveGame({ start, goal, history, path, recId, lang }) {
     path: validPath,
     recId: recId ?? null,
     lang: LANGUAGES.includes(lang) ? lang : 'en',
+    difficulty: DIFFICULTIES.includes(difficulty) ? difficulty : null,
+    theme: START_THEMES.includes(theme) ? theme : null,
   });
 }
 
@@ -104,6 +106,8 @@ export function loadGame() {
     path: data.path ?? null,
     recId: data.recId ?? null,
     lang: LANGUAGES.includes(data.lang) ? data.lang : 'en',
+    difficulty: DIFFICULTIES.includes(data.difficulty) ? data.difficulty : null,
+    theme: START_THEMES.includes(data.theme) ? data.theme : null,
   };
 }
 
@@ -149,6 +153,9 @@ export function saveVolume(value) {
 
 /** Interface languages the picker offers (translations pending). */
 export const LANGUAGES = ['en', 'pt', 'es'];
+
+/** Difficulty levels the selector offers. */
+export const DIFFICULTIES = ['easy', 'medium', 'hard'];
 
 /** @returns {string} Stored language code, defaulting to English. */
 export function loadLang() {
@@ -216,7 +223,7 @@ export function loadHistory() {
 }
 
 /** Append a new in-progress record; returns its id. */
-export function addGameRecord({ start, goal, path, lang }) {
+export function addGameRecord({ start, goal, path, lang, difficulty, theme }) {
   const at = Date.now();
   const validPath =
     Array.isArray(path) && path.length > 0 &&
@@ -232,6 +239,8 @@ export function addGameRecord({ start, goal, path, lang }) {
     at,
     path: validPath,
     lang: LANGUAGES.includes(lang) ? lang : 'en',
+    difficulty: DIFFICULTIES.includes(difficulty) ? difficulty : null,
+    theme: START_THEMES.includes(theme) ? theme : null,
   };
   const list = loadHistory();
   list.unshift(rec);

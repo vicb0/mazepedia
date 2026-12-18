@@ -370,3 +370,25 @@ const STRINGS = {
       'usarán el idioma seleccionado.',
   },
 };
+
+/** Localized difficulty word; null when the value is unknown/absent. */
+export function difficultyWord(value) {
+  const key = { easy: 'diffEasy', medium: 'diffMedium', hard: 'diffHard' }[value];
+  return key ? t(key) : null;
+}
+
+/** Localized start-theme word; null when the value is unknown/absent. */
+export function themeWord(value) {
+  if (!value) return null;
+  const key = 'theme' + value[0].toUpperCase() + value.slice(1);
+  return key in STRINGS.en ? t(key) : null;
+}
+
+/**
+ * Compact "Medium · Science"-style settings text for chips and meta
+ * lines; null when there is nothing to show (old records).
+ */
+export function settingsText(difficulty, theme) {
+  const parts = [difficultyWord(difficulty), themeWord(theme)].filter(Boolean);
+  return parts.length ? parts.join(' · ') : null;
+}

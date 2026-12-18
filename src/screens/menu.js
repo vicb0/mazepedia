@@ -1,6 +1,6 @@
 import { loadGame, loadStats, loadHistory } from '../services/storage.js';
 import { getSummary, setWikiLang } from '../services/wikipedia.js';
-import { t, onLangChange } from '../services/i18n.js';
+import { t, onLangChange, settingsText } from '../services/i18n.js';
 import { playStart, playResume, playBell, playDuck } from '../services/audio.js';
 import { createWordmark, logoSvgString } from '../ui/logo.js';
 import { createVolumeControl } from '../ui/volume-control.js';
@@ -169,6 +169,13 @@ export function createMenuScreen(router) {
         const head = document.createElement('div');
         head.className = 'menu-col-head';
         head.append(resumeTitle, stepsChip);
+        const savedSettings = settingsText(saved.difficulty, saved.theme);
+        if (savedSettings) {
+          const chip = document.createElement('span');
+          chip.className = 'chip';
+          chip.textContent = savedSettings;
+          head.append(chip);
+        }
 
         colResume.append(
           head,
@@ -244,7 +251,10 @@ export function createMenuScreen(router) {
                 ? t('gaveUp')
                 : t('inProgress');
           meta.textContent =
-            `${rec.steps} ${t('stepsN', { n: rec.steps })} · ${outcome}`;
+            `${rec.steps} ${t('stepsN', { n: rec.steps })} · ${outcome}` +
+            (settingsText(rec.difficulty, rec.theme)
+              ? ` · ${settingsText(rec.difficulty, rec.theme)}`
+              : '');
 
           info.append(pair, meta);
           li.append(
