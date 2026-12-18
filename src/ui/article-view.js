@@ -14,11 +14,12 @@ export function articleFragment(html) {
   const body = sanitizeHtml(html);
   removeArticleChrome(body);
 
-  // Wide tables (standings, brackets, vcard infoboxes) overflow phone
-  // screens: give each its own horizontal scroll box. The float-right
-  // placement of infoboxes on wide screens moves to the wrapper via the
-  // :has rule in base.css (a wrapper div would break the float context).
-  for (const table of body.querySelectorAll('table')) {
+  // Wide tables (standings, brackets, vcard infoboxes), multi-image
+  // galleries and div-based infoboxes (pt-wiki) overflow phone screens:
+  // give each its own horizontal scroll box. The float-right placement
+  // of infoboxes on wide screens moves to the wrapper via the :has rule
+  // in base.css (a wrapper div would break the float context).
+  for (const table of body.querySelectorAll('table, .multiimageinner, div.infobox')) {
     const wrap = document.createElement('div');
     wrap.className = 'table-scroll';
     table.replaceWith(wrap);
