@@ -112,6 +112,13 @@ html > body {
   transition: opacity 0.3s ease;
 }
 
+/* Warning variant: same amber caution language as the theme disclaimer. */
+.toast-warning {
+  background: color-mix(in srgb, var(--warning) 12%, var(--card));
+  border-color: color-mix(in srgb, var(--warning) 55%, var(--border));
+  font-weight: 600;
+}
+
 @keyframes toast-in {
   from {
     opacity: 0;

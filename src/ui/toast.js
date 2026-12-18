@@ -10,16 +10,18 @@ let fadeTimer = null;
 /**
  * @param {string} text Message to show.
  * @param {number} [ms] How long it stays before fading (default 4s).
+ * @param {{ warning?: boolean }} [opts] `warning` wears the amber
+ *   caution chrome (⚠️ lead-in) shared with the theme disclaimer.
  */
-export function showToast(text, ms = 4000) {
+export function showToast(text, ms = 4000, { warning = false } = {}) {
   clearTimeout(hideTimer);
   clearTimeout(fadeTimer);
   toastEl?.remove();
 
   const el = document.createElement('div');
-  el.className = 'toast';
+  el.className = warning ? 'toast toast-warning' : 'toast';
   el.setAttribute('role', 'status');
-  el.textContent = text;
+  el.textContent = warning ? `⚠️ ${text}` : text;
   document.body.append(el);
   toastEl = el;
 

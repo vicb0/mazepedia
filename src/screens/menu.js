@@ -30,7 +30,8 @@ export function createMenuScreen(router) {
   // Language changes re-render the menu in place (the picker lives here).
   // An in-progress game is NOT translated: say so in a passing toast.
   onLangChange(() => {
-    if (loadGame()) showToast(t('notTranslatedBody'));
+    if (loadGame())
+      showToast(t('notTranslatedBody'), 4000, { warning: true });
     router.go('menu');
   });
 
