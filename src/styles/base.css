@@ -571,6 +571,21 @@ html > body {
   overflow: hidden;
 }
 
+/* Narrow phones: the row label + title share one line and the 2-line
+   clamp cuts excerpts to a fragment — stack the label above the title so
+   the title gets the full card width, and give the excerpt four lines
+   (still clamped: the full excerpt dwarfs the card on phones). */
+@media (max-width: 48rem) {
+  .resume-label {
+    display: block;
+    margin: 0 0 0.1rem;
+  }
+
+  .resume-desc {
+    -webkit-line-clamp: 4;
+  }
+}
+
 /* The menu hero lockup: globe + wordmark in one SVG. currentColor lets
    the wordmark inherit the theme's text color. */
 .logo-wordmark {
