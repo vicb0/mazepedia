@@ -194,44 +194,53 @@ html > body {
   color: var(--muted);
 }
 
-/* Start-theme dropdown: native select wearing the button chrome, with
-   a CSS chevron (appearance:none) so both themes get a crisp arrow. */
+/* Start-theme carousel: emoji cards in a snap-scrolling row. Arrows and
+   dots are toggled by JS (hidden when every card already fits). */
 .start-theme {
   display: flex;
   flex-direction: column;
   align-items: center;
+  /* width:100% (not the flex fit-content) so the carousel clamps to the
+     column and the track can scroll internally on narrow screens. */
+  width: 100%;
   gap: 0.45rem;
   margin: 0 0 1.5rem;
 }
 
-.start-theme-field {
-  position: relative;
-  display: inline-flex;
+.carousel {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: 100%;
 }
 
-.start-theme-field::after {
-  content: '';
-  position: absolute;
-  right: 0.9rem;
-  top: 50%;
-  width: 0.42rem;
-  height: 0.42rem;
-  border-right: 2px solid var(--muted);
-  border-bottom: 2px solid var(--muted);
-  transform: translateY(-70%) rotate(45deg);
-  pointer-events: none;
+.carousel-track {
+  display: flex;
+  gap: 0.6rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 0.25rem; /* headroom for the active card's shadow */
 }
 
-.start-theme-select {
+.carousel-track::-webkit-scrollbar {
+  display: none;
+}
+
+.theme-card {
+  scroll-snap-align: center;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 6.2rem;
+  padding: 0.55rem 0.9rem;
   font: inherit;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   font-weight: 500;
-  appearance: none;
-  -webkit-appearance: none;
-  padding: 0.45rem 2.3rem 0.45rem 1rem;
-  min-width: 9rem;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 12px;
   background: linear-gradient(180deg, var(--card), var(--card-2));
   color: var(--text);
   box-shadow: 0 1px 2px rgb(0 0 0 / 10%);
@@ -241,14 +250,89 @@ html > body {
     box-shadow 0.15s ease;
 }
 
-.start-theme-select:hover {
+.theme-card:hover {
   border-color: var(--accent);
   box-shadow: var(--shadow);
 }
 
-.start-theme-select:focus-visible {
+.theme-card:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+.theme-emoji {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.theme-card.is-active {
+  /* Same pressed-key sheen as the difficulty active segment. */
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 82%, #fff),
+    var(--accent)
+  );
+  border-color: var(--accent);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 25%),
+    var(--shadow);
+}
+
+.carousel-arrow {
+  flex: 0 0 auto;
+  width: 1.9rem;
+  height: 1.9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--text);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.carousel-arrow:not(:disabled):hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.carousel-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Author display rules outrank the UA [hidden] rule — override both. */
+.carousel-arrow[hidden],
+.carousel-dots[hidden] {
+  display: none;
+}
+
+.carousel-dots {
+  display: flex;
+  gap: 0.4rem;
+  justify-content: center;
+}
+
+.carousel-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--border);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.carousel-dot.is-active {
+  background: var(--accent);
 }
 
 .difficulty-options {
@@ -599,7 +683,9 @@ html > body {
 
 .menu-split {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* minmax(0,…) keeps the tracks at half the viewport: the theme
+     carousel's max-content must not stretch them (grid auto-min does). */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
 
 .menu-col {
@@ -634,7 +720,7 @@ html > body {
 
 @media (max-width: 48rem) {
   .menu-split {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .menu-col {
