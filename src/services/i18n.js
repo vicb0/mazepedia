@@ -95,7 +95,7 @@ const STRINGS = {
     themePolitics: 'Politics',
     themeReligion: 'Religion',
     themeDisclaimer:
-      '⚠️ Heads-up: the theme only picks the start — the goal can land anywhere on Wikipedia.',
+      '⚠️ Heads-up: the theme only picks the start, the pool is loosely curated (off-topic pages can slip in), and the goal can land anywhere on Wikipedia.',
     carouselPrev: 'Previous theme',
     carouselNext: 'Next theme',
     startPlaying: 'Start playing',
@@ -203,7 +203,7 @@ const STRINGS = {
     themePolitics: 'Política',
     themeReligion: 'Religião',
     themeDisclaimer:
-      '⚠️ Atenção: o tema só escolhe o início — o objetivo pode cair em qualquer lugar da Wikipédia.',
+      '⚠️ Atenção: o tema só escolhe o início, a curadoria é frouxa (páginas fora do tema podem entrar) e o objetivo pode cair em qualquer lugar da Wikipédia.',
     carouselPrev: 'Tema anterior',
     carouselNext: 'Próximo tema',
     startPlaying: 'Começar a jogar',
@@ -311,7 +311,7 @@ const STRINGS = {
     themePolitics: 'Política',
     themeReligion: 'Religión',
     themeDisclaimer:
-      '⚠️ Aviso: el tema solo elige el inicio — el objetivo puede caer en cualquier lugar de Wikipedia.',
+      '⚠️ Aviso: el tema solo elige el inicio, la curaduría es suelta (páginas fuera del tema pueden colarse) y el objetivo puede caer en cualquier lugar de Wikipedia.',
     carouselPrev: 'Tema anterior',
     carouselNext: 'Siguiente tema',
     startPlaying: 'Empezar a jugar',
