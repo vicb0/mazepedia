@@ -75,6 +75,27 @@ export const THEME_PORTALS = {
     es: 'Portal:Videojuegos',
   },
   science: { en: 'Portal:Science', pt: 'Portal:Ciência', es: 'Portal:Ciencia' },
+  history: {
+    en: 'Portal:History',
+    pt: 'Portal:História',
+    es: 'Portal:Historia',
+  },
+  soccer: {
+    en: 'Portal:Association football',
+    pt: 'Portal:Futebol',
+    es: 'Portal:Fútbol',
+  },
+  cinema: { en: 'Portal:Film', pt: 'Portal:Cinema', es: 'Portal:Cine' },
+  politics: {
+    en: 'Portal:Politics',
+    pt: 'Portal:Política',
+    es: 'Portal:Política',
+  },
+  religion: {
+    en: 'Portal:Religion',
+    pt: 'Portal:Religião',
+    es: 'Portal:Religión',
+  },
 };
 
 /**

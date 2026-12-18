@@ -194,7 +194,17 @@ export function saveDifficulty(value) {
 }
 
 /** Start themes the dropdown offers ('random' = plain random start). */
-export const START_THEMES = ['random', 'music', 'games', 'science'];
+export const START_THEMES = [
+  'random',
+  'music',
+  'games',
+  'science',
+  'history',
+  'soccer',
+  'cinema',
+  'politics',
+  'religion',
+];
 
 /** @returns {string} Stored start theme, defaulting to 'random'. */
 export function loadStartTheme() {

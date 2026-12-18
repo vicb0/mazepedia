@@ -174,6 +174,27 @@ export function playThemePick(theme) {
   } else if (theme === 'science') {
     note(440, t, { type: 'sine', peak: 0.12 * v, decay: 0.12 });
     note(880, t + 0.02, { type: 'sine', peak: 0.06 * v, decay: 0.32 });
+  } else if (theme === 'history') {
+    // warm low bell pair
+    note(392, t, { type: 'sine', peak: 0.12 * v, decay: 0.3 });
+    note(523.25, t + 0.12, { type: 'sine', peak: 0.1 * v, decay: 0.4 });
+  } else if (theme === 'soccer') {
+    // staccato square hops, like a whistle-and-echo
+    note(660, t, { type: 'square', peak: 0.06 * v, decay: 0.07 });
+    note(880, t + 0.12, { type: 'square', peak: 0.06 * v, decay: 0.12 });
+  } else if (theme === 'cinema') {
+    // triangle major third, projector-warm
+    note(466.16, t, { type: 'triangle', peak: 0.11 * v, decay: 0.22 });
+    note(622.25, t + 0.1, { type: 'triangle', peak: 0.09 * v, decay: 0.3 });
+  } else if (theme === 'politics') {
+    // gavel knocks
+    note(196, t, { type: 'square', peak: 0.08 * v, decay: 0.06 });
+    note(196, t + 0.16, { type: 'square', peak: 0.07 * v, decay: 0.09 });
+  } else if (theme === 'religion') {
+    // soft open triad
+    note(523.25, t, { type: 'sine', peak: 0.08 * v, decay: 0.5 });
+    note(659.25, t + 0.03, { type: 'sine', peak: 0.07 * v, decay: 0.5 });
+    note(783.99, t + 0.06, { type: 'sine', peak: 0.06 * v, decay: 0.6 });
   } else {
     note(587.33, t, { type: 'triangle', peak: 0.1 * v, decay: 0.14 });
   }

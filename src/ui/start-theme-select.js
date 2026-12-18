@@ -20,6 +20,11 @@ const EMOJI = {
   music: '🎵',
   games: '🎮',
   science: '🔬',
+  history: '📜',
+  soccer: '⚽',
+  cinema: '🎬',
+  politics: '🏛️',
+  religion: '🕊️',
 };
 
 /** @returns {HTMLElement} */
