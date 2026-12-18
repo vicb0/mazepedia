@@ -10,6 +10,8 @@
  * degrades to "no data" instead of throwing.
  */
 
+import { seal, unseal, MARK } from './crypt.js';
+
 const SAVE_KEY = 'mazepedia:save:v1';
 const STATS_KEY = 'mazepedia:stats:v1';
 const VOLUME_KEY = 'mazepedia:volume:v1';
@@ -27,7 +29,10 @@ const HISTORY_CAP = 30;
 function readJson(key) {
   try {
     const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : null;
+    if (!raw) return null;
+    // Sealed envelope (current) or legacy plaintext JSON (pre-seal).
+    const text = raw.startsWith(MARK) ? unseal(raw) : raw;
+    return text ? JSON.parse(text) : null;
   } catch {
     return null;
   }
@@ -35,7 +40,7 @@ function readJson(key) {
 
 function writeJson(key, value) {
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    localStorage.setItem(key, seal(JSON.stringify(value)));
   } catch {
     // Storage unavailable or full: persistence is best-effort.
   }
