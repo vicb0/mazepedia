@@ -67,6 +67,17 @@ export function sanitizeHtml(html) {
         continue;
       }
       if (name === 'style') {
+        // Infobox chrome (caption, headers, colour swatches) carries its
+        // identity in inline palette declarations — e.g. the orange
+        // caption and filled legend swatches. Keep those exactly as
+        // Wikipedia defines them; the contrast pass in article-view.js
+        // guards their text readability instead.
+        if (
+          el.classList?.contains('legend-color') ||
+          el.classList?.contains('infobox-header')
+        ) {
+          continue;
+        }
         const cleaned = stripPaletteDeclarations(attr.value);
         if (cleaned) el.setAttribute('style', cleaned);
         else el.removeAttribute('style');

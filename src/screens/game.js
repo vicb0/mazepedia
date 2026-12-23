@@ -54,6 +54,17 @@ export function createGameScreen(router) {
   /** Konami debug overlay (route found at game start), assigned in render(). */
   let konamiOverlay = null;
 
+  /** Image lightbox, assigned in render(). */
+  let lightboxEl = null;
+
+  // Esc dismisses the overlays that have no focus trap of their own
+  // (the goal preview and erase dialogs register their own handlers).
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (lightboxEl) lightboxEl.hidden = true;
+    if (konamiOverlay) konamiOverlay.hidden = true;
+  });
+
   // Testing aid: the Konami code reveals the route found at game start.
   onKonamiInput(() => {
     if (konamiOverlay) showKonamiRoute();
@@ -70,6 +81,12 @@ export function createGameScreen(router) {
     // fresh once the reels land (the heavy article insert used to run mid-
     // spin and stall the reel timers, cutting the slowdown short).
     onDone: () => render(engine.getState()),
+    // Cancel abandons the intro and returns to the main menu (the pick
+    // may still finish in the background, leaving a resumable game).
+    onCancel: () => {
+      playToMenu();
+      router.go('menu');
+    },
   });
   const loading = createLoadingScreen();
 
@@ -101,7 +118,10 @@ export function createGameScreen(router) {
       goalChip.className = 'chip chip-goal';
       goalChip.title = t('previewGoal');
       hudGoal = document.createElement('strong');
-      goalChip.append(t('goalChip'), hudGoal);
+      const previewHint = document.createElement('span');
+      previewHint.className = 'preview-hint';
+      previewHint.textContent = t('previewShort');
+      goalChip.append(t('goalChip'), hudGoal, previewHint);
       goalChip.addEventListener('click', () =>
         preview.open(engine.getState().goal),
       );
@@ -234,6 +254,7 @@ export function createGameScreen(router) {
       const lightbox = document.createElement('div');
       lightbox.className = 'lightbox';
       lightbox.hidden = true;
+      lightboxEl = lightbox;
       lightbox.title = 'Click to close';
       const lightboxImg = document.createElement('img');
       lightbox.append(lightboxImg);
@@ -281,6 +302,7 @@ export function createGameScreen(router) {
       } else {
         introArmed = true;
         pendingLogoFrom = params?.logoFrom ?? null;
+        intro.reset();
         engine.newGame({ testClosePair: !!params?.test });
       }
     },
@@ -481,9 +503,11 @@ export function createGameScreen(router) {
     }
 
     // When the visited page changes, bring the reader back to the top.
+    // Scroll the title itself (not the container) so its scroll-margin
+    // parks it below the sticky HUD instead of under it.
     if (current && current !== lastTitle) {
       lastTitle = current;
-      articleEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      articleTitle.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     if (state.status === 'won') {

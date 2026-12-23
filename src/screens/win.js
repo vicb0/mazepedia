@@ -24,6 +24,11 @@ let konamiOverlay = null;
 let konamiBody = null;
 
 export function createWinScreen(router) {
+  // Esc dismisses the Konami overlay (it has no focus trap of its own).
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && konamiOverlay) konamiOverlay.hidden = true;
+  });
+
   // Konami testing aid: the picker's proved route, hidden by default.
   // Subscribed at factory scope: render() runs on every visit.
   let konamiParams = null;

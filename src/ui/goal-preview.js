@@ -46,11 +46,30 @@ export function createGoalPreview({ fetchArticle }) {
   /** Last opened title, to discard stale fetch results. */
   let openId = 0;
 
+  /** True while the background page scroll is locked by this preview. */
+  let scrollLocked = false;
+
+  // Lock the page behind the modal so wheel/touch gestures over the
+  // header or dimmed area can't scroll it (the body's own scroll is
+  // kept by overscroll-behavior: contain in base.css).
+  function lockBackground() {
+    if (scrollLocked) return;
+    scrollLocked = true;
+    document.documentElement.style.overflow = 'hidden';
+  }
+
+  function unlockBackground() {
+    if (!scrollLocked) return;
+    scrollLocked = false;
+    document.documentElement.style.overflow = '';
+  }
+
   /** @param {string} title */
   async function open(title) {
     const id = ++openId;
     titleEl.textContent = title;
     overlay.hidden = false;
+    lockBackground();
     document.addEventListener('keydown', onKeydown);
     closeButton.focus();
 
@@ -83,6 +102,7 @@ export function createGoalPreview({ fetchArticle }) {
   function close() {
     openId++; // invalidate any in-flight fetch
     overlay.hidden = true;
+    unlockBackground();
     document.removeEventListener('keydown', onKeydown);
   }
 

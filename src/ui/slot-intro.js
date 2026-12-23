@@ -9,8 +9,10 @@ import { t } from '../services/i18n.js';
  * lands first, then the goal reel starts, spins and lands, and the
  * overlay fades away.
  *
- * @param {{ onDone?: () => void }} [options] `onDone` fires when the
- *   sequence finishes (or is cancelled), so callers can do deferred work.
+ * @param {{ onDone?: () => void, onCancel?: () => void }} [options]
+ *   `onDone` fires when the sequence finishes (or is cancelled), so
+ *   callers can do deferred work. `onCancel` fires only when the player
+ *   presses the Cancel button (not on error / programmatic cancel).
  * @returns {{
  *   overlay: HTMLElement,
  *   show: (opts?: { from?: { x: number, y: number, w: number, h: number } }) => void,
@@ -18,10 +20,11 @@ import { t } from '../services/i18n.js';
  *   setGoal: (goal: string) => void,
  *   prespin: () => void,
  *   cancel: () => void,
+ *   reset: () => void,
  *   isActive: () => boolean,
  * }}
  */
-export function createSlotIntro({ onDone } = {}) {
+export function createSlotIntro({ onDone, onCancel } = {}) {
   const overlay = document.createElement('div');
   overlay.className = 'slot-overlay';
   overlay.hidden = true;
@@ -44,11 +47,46 @@ export function createSlotIntro({ onDone } = {}) {
   slowHint.textContent = t('slowFetch');
   slowHint.hidden = true;
 
+  // Stage line for the goal walk (the second, usually slower, phase).
+  const stage = document.createElement('p');
+  stage.className = 'slot-stage';
+  stage.textContent = t('findingGoal');
+  stage.hidden = true;
+
+  const cancelButton = document.createElement('button');
+  cancelButton.type = 'button';
+  cancelButton.className = 'btn btn-sm slot-cancel';
+  cancelButton.textContent = t('cancel');
+  cancelButton.hidden = true;
+  cancelButton.addEventListener('click', dismissIntro);
+
   const startRow = makeRow(t('startRow'));
   const goalRow = makeRow(t('goalRow'));
 
-  panel.append(logoSlot, heading, slowHint, startRow.wrap, goalRow.wrap);
+  panel.append(
+    logoSlot,
+    heading,
+    slowHint,
+    stage,
+    startRow.wrap,
+    goalRow.wrap,
+    cancelButton,
+  );
   overlay.append(panel);
+
+  /** True once the player dismissed the intro (or it was cancelled). */
+  let dismissed = false;
+
+  function dismissIntro() {
+    dismissed = true;
+    cancel();
+    onCancel?.();
+  }
+
+  /** Clear a previous dismissal so the next game shows the intro again. */
+  function reset() {
+    dismissed = false;
+  }
 
   let slowTimer = null;
   function armSlow() {
@@ -100,8 +138,10 @@ export function createSlotIntro({ onDone } = {}) {
    * @param {{ from?: { x: number, y: number, w: number, h: number } }} [opts]
    */
   function show({ from } = {}) {
+    if (dismissed) return;
     if (!overlay.hidden) return;
     overlay.hidden = false;
+    cancelButton.hidden = false;
     heading.textContent = t('choosingPages');
     armSlow();
 
@@ -134,6 +174,7 @@ export function createSlotIntro({ onDone } = {}) {
    * landed.
    */
   function prespin() {
+    if (dismissed) return;
     prespun = true;
     const id = runId;
     (async () => {
@@ -159,6 +200,11 @@ export function createSlotIntro({ onDone } = {}) {
    */
   async function begin(start, goal) {
     const id = ++runId;
+    if (dismissed) {
+      overlay.hidden = true;
+      onDone?.();
+      return;
+    }
     show();
     disarmSlow(); // the start is known: the pick phase ended
 
@@ -179,11 +225,14 @@ export function createSlotIntro({ onDone } = {}) {
     let g = goal ?? pendingGoal;
     pendingGoal = null;
     if (!g) {
-      // The goal walk is the second slow phase: hint after 5s.
+      // The goal walk is the second slow phase: show the stage at once,
+      // and the slow hint after 5s.
+      stage.hidden = false;
       armSlow();
       g = await new Promise((resolve) => {
         goalWaiter = resolve;
       });
+      stage.hidden = true;
       disarmSlow();
       goalWaiter = null;
     }
@@ -205,9 +254,12 @@ export function createSlotIntro({ onDone } = {}) {
 
   /** Hide the overlay and stop any running reels. */
   function cancel() {
+    dismissed = true;
     runId++;
     prespun = false;
     disarmSlow();
+    stage.hidden = true;
+    cancelButton.hidden = true;
     startRow.reel.stop();
     goalRow.reel.stop();
     if (goalWaiter) goalWaiter(null);
@@ -222,7 +274,16 @@ export function createSlotIntro({ onDone } = {}) {
     return !overlay.hidden;
   }
 
-  return { overlay, show, begin, setGoal, prespin, cancel, isActive };
+  return {
+    overlay,
+    show,
+    begin,
+    setGoal,
+    prespin,
+    cancel,
+    reset,
+    isActive,
+  };
 }
 
 function wait(ms) {

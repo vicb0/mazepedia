@@ -123,6 +123,26 @@ export function applyThemeContrastPass(root) {
   };
 
   for (const el of root.querySelectorAll('*')) {
+    // Infobox chrome keeps Wikipedia's inline palette (sanitize.js
+    // preserves it): never repaint a legend swatch / caption, and never
+    // flip an infobox header's background — only make sure its text
+    // contrasts with whatever background it carries.
+    if (el.classList?.contains('legend-color')) continue;
+    if (el.classList?.contains('infobox-header')) {
+      const bg = effectiveBg(el);
+      if (bg) {
+        // Dark text on a light header (#b0c4de sits at luminance ~0.55,
+        // so decide by contrast, not a threshold); light text otherwise.
+        set(
+          el,
+          'color',
+          contrastRatio(luminance(bg), 0.014) >= 3
+            ? '#202122'
+            : 'var(--on-dark)',
+        );
+      }
+      continue;
+    }
     const cs = getComputedStyle(el);
     const ownBg = cs.backgroundColor;
 

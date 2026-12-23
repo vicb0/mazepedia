@@ -42,7 +42,10 @@ const FLAGS = {
 };
 
 /** Names shown in their own language, as is customary. */
-const LABELS = { en: 'English', pt: 'VAI BRASIL!', es: 'Español' };
+const LABELS = { en: 'English', pt: 'Português', es: 'Español' };
+
+/** Optional secondary line under the name (Brazil's keeps its shout). */
+const SUBLABELS = { pt: 'VAI BRASIL!' };
 
 /** Offered languages, in dropdown order. */
 const LANG_OPTIONS = Object.keys(LABELS);
@@ -82,7 +85,10 @@ export function createLangPicker() {
     opt.className = 'lang-option';
     opt.dataset.lang = lang;
     opt.setAttribute('role', 'option');
-    opt.innerHTML = `${FLAGS[lang]}<span>${LABELS[lang]}</span>`;
+    opt.innerHTML =
+      `${FLAGS[lang]}<span class="lang-name">${LABELS[lang]}` +
+      (SUBLABELS[lang] ? `<small class="lang-sub">${SUBLABELS[lang]}</small>` : '') +
+      '</span>';
     opt.addEventListener('click', () => {
       current = lang;
       setLang(lang); // persists + notifies (the menu re-renders)

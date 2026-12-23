@@ -356,11 +356,11 @@ function buildResumeCard(saved) {
   stepsChip.append(t('stepsLabel'), stepsValue);
 
   // Dev-inspection sessions have no goal; don't render a "null" row.
-  const rows = [
-    [t('startRow'), saved.start],
-    [t('youAreHere'), current],
-  ];
-  if (saved.goal) rows.splice(1, 0, [t('goalRow'), saved.goal]);
+  // Still on the start article (0 steps): START already says it, so
+  // skip the duplicate "You are here" row.
+  const rows = [[t('startRow'), saved.start]];
+  if (saved.goal) rows.push([t('goalRow'), saved.goal]);
+  if (current !== saved.start) rows.push([t('youAreHere'), current]);
 
   for (const [label, title] of rows) {
     const row = document.createElement('div');

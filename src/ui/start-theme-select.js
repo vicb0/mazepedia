@@ -128,13 +128,16 @@ export function createStartThemeSelect() {
   row.append(prev, track, next);
   wrap.append(label, row, disclaimer);
 
-  // Centre the saved pick on first paint (before snap fights us).
+  // Align the saved pick to the track's start edge on first paint, so
+  // the selected card is fully visible (never centred / clipped).
+  // offsetLeft includes the track's left padding — subtract it, or the
+  // padding scrolls away and the card sits flush under the arrow.
   queueMicrotask(() => {
     const i = START_THEMES.indexOf(selected);
     const card = cards[i];
     if (card && maxScroll() > 4) {
-      track.scrollLeft =
-        card.offsetLeft - (track.clientWidth - card.offsetWidth) / 2;
+      const padLeft = parseFloat(getComputedStyle(track).paddingLeft) || 0;
+      track.scrollLeft = card.offsetLeft - padLeft;
     }
     sync();
   });

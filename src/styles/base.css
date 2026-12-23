@@ -168,6 +168,16 @@ html > body {
   outline-offset: 2px;
 }
 
+/* Every other interactive element gets the same visible focus ring,
+   so keyboard navigation never looks lost. */
+button:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .btn-primary {
   background: var(--accent);
   border-color: transparent;
@@ -216,19 +226,26 @@ html > body {
 }
 
 .carousel {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
+  position: relative;
+  width: 100%;
   max-width: 100%;
 }
 
+/* Arrows overlay the track's edges (absolute) instead of taking flex
+   space, and the track keeps an inset so cards never slide under them.
+   Snap to the start edge, not the centre, so the selected card is
+   always fully visible rather than clipped on both sides. */
 .carousel-track {
   display: flex;
   gap: 0.6rem;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
-  padding: 0.25rem; /* headroom for the active card's shadow */
+  padding: 0.25rem 2.4rem; /* arrow inset + headroom for shadows */
+  /* Snap positions are measured from the scroll-padding area, not the
+     padding box — without this, mandatory snap scrolls the padding
+     away and cards sit flush under the arrows. */
+  scroll-padding: 0.25rem 2.4rem;
 }
 
 .carousel-track::-webkit-scrollbar {
@@ -236,7 +253,7 @@ html > body {
 }
 
 .theme-card {
-  scroll-snap-align: center;
+  scroll-snap-align: start;
   flex: 0 0 auto;
   display: flex;
   flex-direction: column;
@@ -288,12 +305,26 @@ html > body {
 }
 
 .carousel-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  transform: translateY(-50%);
   flex: 0 0 auto;
   width: 1.9rem;
   height: 1.9rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  box-shadow: var(--shadow);
+}
+
+.carousel-prev {
+  left: 0.2rem;
+}
+
+.carousel-next {
+  right: 0.2rem;
+}
   border: 1px solid var(--border);
   border-radius: 50%;
   background: var(--card);
@@ -491,6 +522,19 @@ html > body {
   flex-shrink: 0;
 }
 
+.lang-name {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.lang-sub {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+
 .lang-option.is-active {
   color: var(--accent);
 }
@@ -571,13 +615,20 @@ html > body {
   }
 }
 
+/* De-emphasized: a quiet text control, not a billboard. The
+   confirmation dialog still guards the wipe. */
 .erase-btn {
-  color: var(--danger);
-  border-color: color-mix(in srgb, var(--danger) 45%, var(--border));
+  padding: 0.3rem 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: color-mix(in srgb, var(--danger) 75%, var(--muted));
+  border-color: transparent;
+  opacity: 0.75;
 }
 
 .erase-btn:hover:not(:disabled) {
-  border-color: var(--danger);
+  opacity: 1;
+  border-color: color-mix(in srgb, var(--danger) 45%, var(--border));
 }
 
 /* Shared confirmation dialog (erase data, language notice). */
@@ -721,7 +772,7 @@ html > body {
 }
 
 
-@media (max-width: 48rem) {
+@media (max-width: 56rem) {
   .menu-split {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -982,6 +1033,15 @@ html > body {
   border-color: transparent;
 }
 
+.preview-hint {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
 button.chip {
   font: inherit;
   cursor: pointer;
@@ -1027,9 +1087,9 @@ button.chip:hover {
 
 .article {
   padding: 0.5rem 0 0;
-  scroll-margin-top: 4.5rem;
-  /* The HUD wraps to two rows on narrow screens; 4.5rem would park the
-     article title underneath the sticky bar after a scroll. */
+  scroll-margin-top: 6rem;
+  /* The HUD wraps to two rows on narrow screens; park the title well
+     below the sticky bar after a scroll. */
   line-height: 1.65;
   overflow-wrap: break-word;
   overflow-anchor: none; /* images loading must not shift the reader's view */
@@ -1051,6 +1111,18 @@ button.chip:hover {
   font-size: 1.9rem;
   margin: 0 0 0.9rem;
   line-height: 1.25;
+  /* Scrolling the title itself: keep it clear of the sticky HUD
+     (single row ≈ 4rem tall). */
+  scroll-margin-top: 4.5rem;
+}
+
+/* The HUD wraps to two rows (actions drop below the chips) until the
+   viewport is wide enough for one row — measured ~110px at 843px —
+   so give the title room to clear the taller bar there. */
+@media (max-width: 64rem) {
+  .article-title {
+    scroll-margin-top: 7.5rem;
+  }
 }
 
 .article p {
@@ -1171,7 +1243,12 @@ button.chip:hover {
 }
 
 .article .infobox-label {
-  font-weight: 600;
+  font-weight: 700;
+}
+
+/* Caption (e.g. the club name over the logo) is bold on Wikipedia. */
+.article table.infobox caption {
+  font-weight: 700;
 }
 
 .article .infobox-header {
@@ -1312,6 +1389,9 @@ button.chip:hover {
   padding: 1.5rem;
   background: rgb(0 0 0 / 45%);
   backdrop-filter: blur(2px);
+  /* Keep wheel/touch scroll inside the modal: without this, scrolling
+     past the body's limit chains to the page behind the overlay. */
+  overscroll-behavior: contain;
 }
 
 .preview-overlay[hidden] {
@@ -1328,6 +1408,14 @@ button.chip:hover {
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   overflow: hidden;
+}
+
+/* Wider on horizontal (non-phone) screens; below 48rem the 46rem cap
+   already resolves to the full viewport width via min(100%, …). */
+@media (min-width: 48rem) {
+  .preview-panel {
+    width: min(100%, 60rem);
+  }
 }
 
 .preview-header {
@@ -1349,7 +1437,27 @@ button.chip:hover {
 
 .preview-body {
   overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
   padding: 1.25rem 1.5rem;
+  min-width: 0;
+}
+
+/* The modal's .article rules float the infobox wrapper right (as on the
+   main screen), but Wikipedia's TemplateStyles also float the table
+   itself — inside the wrapper's overflow box that float is contained,
+   so the lead text drops below the panel instead of wrapping beside
+   it. Un-float the table and let the wrapper carry the float. */
+.preview-body table.infobox,
+.preview-body table.sidebar {
+  float: none;
+}
+
+.preview-body .mw-parser-output figure[typeof~='mw:File/Thumb'],
+.preview-body .mw-parser-output figure[typeof~='mw:File/Frame'] {
+  float: none;
+  max-width: 100%;
+  margin: 0.5em 0 1.3em;
 }
 
 /* Read-only preview: article links must not navigate the game. */
@@ -1529,6 +1637,24 @@ button.chip:hover {
 }
 
 .slot-slow[hidden] {
+  display: none;
+}
+
+.slot-stage {
+  margin: -0.6rem 0 1.2rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.slot-stage[hidden] {
+  display: none;
+}
+
+.slot-cancel {
+  margin-top: 1.2rem;
+}
+
+.slot-cancel[hidden] {
   display: none;
 }
 
